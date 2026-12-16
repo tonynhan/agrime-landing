@@ -1,0 +1,132 @@
+<nav class="w-full bg-gray-100 shadow-md fixed top-0 left-0 z-50">
+    <div class="container mx-auto flex justify-between items-center py-4 px-4 sm:px-6 lg:px-8">
+        <!-- Nút toggle menu trên mobile (căn trái) -->
+        <div class="order-4 lg:hidden menu-toggle-wrapper">
+            <button class="text-gray-700" id="menu-toggle">
+                <span class="text-2xl">☰</span>
+            </button>
+        </div>
+
+        <!-- Logo căn trái trên desktop, giữa trên mobile -->
+        <div
+            class="flex items-center gap-4 order-2 lg:order-1 logo-wrapper flex-grow lg:flex-grow-0 justify-center lg:justify-start">
+            <a href="/" class="lg:ml-0 -ml-4">
+                <img src="/assets/images/logo_dcm_1.png" alt="logo_dcm_1" class="h-10">
+            </a>
+            <% if (!isLuckyDrawPage) { %>
+            <a href="/">
+                <img src="/assets/images/logoCSA 1.png" alt="logoCSA_1" class="h-10">
+            </a>
+            <% } %>
+        </div>
+
+        <!-- Menu chính căn giữa trên desktop -->
+        <div class="hidden lg:flex flex-grow justify-center items-center order-2" id="navbarSupportedContent">
+            <ul class="flex flex-row justify-center items-center gap-6 text-center">
+                <li><a class="font-bold px-4 py-2" t="about-us" href="/">Về chúng tôi</a></li>
+                <% if (!isLuckyDrawPage) { %>
+                <li><a class="font-bold px-4 py-2" t="products" href="/product">Sản phẩm</a></li>
+                <% } %>
+                <li><a class="font-bold px-4 py-2" t="privacy-policy" href="/privacy-policy">Chính sách bảo mật</a></li>
+                <li><a class="font-bold px-4 py-2" t="contact" href="/contact">Liên hệ</a></li>
+            </ul>
+        </div>
+
+        <!-- Dropdown chọn ngôn ngữ căn phải trên mobile và desktop -->
+        <div class="order-3 language-wrapper">
+            <div class="flex items-center relative">
+                <button id="languageToggle" class="font-bold flex items-center cursor-pointer p-4 text-gray-700">
+                    <img src="https://flagcdn.com/w40/vn.png" alt="VN Flag" class="mr-2 w-6 h-6 rounded-full">
+                    <span id="langText">VN</span>
+                    <i class="fas fa-chevron-down ml-2"></i>
+                </button>
+                <ul id="languageDropdown"
+                    class="absolute hidden bg-white shadow-md w-32 rounded-lg border border-gray-200 text-gray-700 top-full right-0 z-50">
+                    <li>
+                        <a class="dropdown-item flex items-center p-2 hover:bg-gray-200 cursor-pointer" data-lang="vi">
+                            <img src="https://flagcdn.com/w40/vn.png" alt="VN Flag" class="mr-2 w-5 h-5 rounded-full">
+                            VN
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item flex items-center p-2 hover:bg-gray-200 cursor-pointer" data-lang="kh">
+                            <img src="https://flagcdn.com/w40/kh.png" alt="Khmer Flag"
+                                class="mr-2 w-5 h-5 rounded-full">
+                            Khmer
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item flex items-center p-2 hover:bg-gray-200 cursor-pointer" data-lang="en">
+                            <img src="https://flagcdn.com/w40/gb.png" alt="EN Flag" class="mr-2 w-5 h-5 rounded-full">
+                            EN
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal menu cho mobile -->
+    <div id="mobileMenu" class="fixed inset-0 bg-gray-800 bg-opacity-75 z-50 hidden flex justify-start lg:hidden">
+        <div
+            class="bg-white w-2/3 h-full p-4 flex flex-col transform -translate-x-full transition-transform duration-300 ease-in-out">
+            <button id="close-menu" class="text-gray-700 text-2xl mb-4 self-end">×</button>
+            <ul class="flex flex-col gap-6 text-center w-full">
+                <li><a class="font-bold px-4 py-2 block w-full text-center" t="about-us" href="/">Về chúng tôi</a></li>
+                <% if (!isLuckyDrawPage) { %>
+                <li><a class="font-bold px-4 py-2 block w-full text-center" t="products" href="/product">Sản phẩm</a>
+                </li>
+                <% } %>
+                <li><a class="font-bold px-4 py-2 block w-full text-center" t="privacy-policy"
+                        href="/privacy-policy">Chính sách bảo mật</a></li>
+                <li><a class="font-bold px-4 py-2 block w-full text-center" t="contact" href="/contact">Liên hệ</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Script xử lý toggle menu mobile và active menu -->
+<script>
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const closeMenu = document.getElementById('close-menu');
+
+    menuToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        mobileMenu.classList.toggle('hidden');
+        const menuContent = mobileMenu.querySelector('.bg-white');
+        if (!mobileMenu.classList.contains('hidden')) {
+            menuContent.classList.remove('-translate-x-full');
+        } else {
+            menuContent.classList.add('-translate-x-full');
+        }
+    });
+
+    closeMenu.addEventListener('click', function () {
+        mobileMenu.classList.add('hidden');
+        mobileMenu.querySelector('.bg-white').classList.add('-translate-x-full');
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!mobileMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+            mobileMenu.classList.add('hidden');
+            mobileMenu.querySelector('.bg-white').classList.add('-translate-x-full');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll("nav ul li a");
+
+        navLinks.forEach(link => {
+            const linkPath = link.getAttribute('href');
+            if (linkPath === currentPath ||
+                (linkPath === '/' && currentPath === '/') ||
+                (linkPath !== '/' && currentPath.startsWith(linkPath))) {
+                link.classList.add("text-[#007445]");
+            } else {
+                link.classList.remove("text-[#007445]");
+            }
+        });
+    });
+</script>

@@ -1,0 +1,187 @@
+const apiService = require("../services/apiService"); // Import đúng đường dẫn
+const structuredProducts = require('../public/assets/js/fakeDataDeails');
+
+exports.getHome = async (req, res) => {
+  try {
+    const data = await apiService.fetchData("home");
+    res.render("pages/home", { title: "Home", data });
+  } catch (error) {
+    console.log(error);
+    res.status(500).send("Error loading Home page");
+  }
+};
+
+exports.getProduct = async (req, res) => {
+  try {
+    const data = await apiService.fetchData("product");
+    res.render("pages/product", { title: "Product", data });
+  } catch (error) {
+    res.status(500).send("Error loading Product page");
+  }
+};
+
+exports.getProductDetails = async (req, res) => {
+  try {
+    const productId = parseInt(req.params.id); // Lấy ID từ URL và chuyển thành số
+    const selectedLanguage = req.query.lang || 'vi'; // Lấy ngôn ngữ từ query, mặc định là 'vi'
+
+    // Kiểm tra xem ngôn ngữ có hợp lệ không
+    const validLanguages = ['vi', 'kh', 'en'];
+    const language = validLanguages.includes(selectedLanguage) ? selectedLanguage : 'vi';
+
+    // Lấy danh sách sản phẩm theo ngôn ngữ
+    const products = structuredProducts[language];
+
+    // Tìm sản phẩm theo ID
+    const product = products.find(p => p.id === productId);
+
+    if (!product) {
+      return res.status(404).send("Product not found");
+    }
+
+    // Truyền dữ liệu sản phẩm dưới dạng JSON cho tất cả ngôn ngữ
+    const allProductsByLanguage = {
+      vi: structuredProducts.vi.find(p => p.id === productId),
+      kh: structuredProducts.kh.find(p => p.id === productId),
+      en: structuredProducts.en.find(p => p.id === productId),
+    };
+
+    // Render trang với dữ liệu ban đầu và JSON cho client
+    res.render("pages/product-details", {
+      title: `Product Details - ${product.name}`,
+      product, // Dữ liệu sản phẩm hiện tại
+      allProducts: JSON.stringify(allProductsByLanguage), // Dữ liệu tất cả ngôn ngữ
+      layout: "layouts/main",
+      selectedLanguage: language // Ngôn ngữ hiện tại
+    });
+  } catch (error) {
+    console.log("Lỗi chi tiết >>> ", error);
+    res.status(500).send("Error loading Product Details page");
+  }
+};
+exports.getContact = async (req, res) => {
+  try {
+    const data = await apiService.fetchData("contact");
+    res.render("pages/contact", { title: "Contact", data });
+  } catch (error) {
+    res.status(500).send("Error loading Contact page");
+  }
+};
+
+exports.getPrivacyPolicy = async (req, res) => {
+  try {
+    const data = await apiService.fetchData("privacy-policy");
+    res.render("pages/privacy-policy", { title: "Privacy Policy", data });
+  } catch (error) {
+    res.status(500).send("Error loading privacy-policy page");
+  }
+};
+
+exports.getLuckyDraw = async (req, res) => {
+  const [provincesResult, activeResult] = await Promise.allSettled([
+    apiService.getProvinces(),
+    apiService.getLuckyDrawActive(),
+  ]);
+  const provinces = provincesResult.status === "fulfilled" ? provincesResult.value : [];
+  const activeData = activeResult.status === "fulfilled" ? activeResult.value?.data : null;
+  const backgroundImage = activeData?.image || "/assets/images/background-lucky-draw.png";
+  const hasActiveProgram = !!activeData;
+  const rawExtra = activeData?.extraData;
+  const extraData = Array.isArray(rawExtra)
+    ? (Array.isArray(rawExtra[0]) ? rawExtra[0] : rawExtra)
+    : [];
+  if (provincesResult.status === "rejected") {
+    console.error("getLuckyDraw provinces error:", provincesResult.reason?.message);
+  }
+  res.render("pages/lucky-draw", {
+    title: "Quay Số May Mắn",
+    recaptchaSiteKey: process.env.RECAPTCHA_SITE_KEY,
+    provinces,
+    backgroundImage,
+    hasActiveProgram,
+    extraData,
+  });
+};
+
+exports.getDistricts = async (req, res) => {
+  try {
+    const { parentCode } = req.query;
+    if (!parentCode) return res.json([]);
+    const districts = await apiService.getDistricts(parentCode);
+    res.json(districts);
+  } catch (error) {
+    console.error("getDistricts error:", error.message);
+    res.json([]);
+  }
+};
+
+exports.getWards = async (req, res) => {
+  try {
+    const { parentCode } = req.query;
+    if (!parentCode) return res.json([]);
+    const wards = await apiService.getWards(parentCode);
+    res.json(wards);
+  } catch (error) {
+    console.error("getWards error:", error.message);
+    res.json([]);
+  }
+};
+
+const APP_STORE_URL = "https://apps.apple.com/vn/app/agri-me/id6742766360";
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=fertilizer.plant.scan";
+
+exports.getDownload = (req, res) => {
+  const ua = req.headers["user-agent"] || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return res.redirect(APP_STORE_URL);
+  return res.redirect(PLAY_STORE_URL);
+};
+
+exports.postLuckyDrawScan = async (req, res) => {
+  try {
+    const { phone, name, province, district, precinct, code, emoney, storeName, recaptcha, extraData } = req.body;
+    const result = await apiService.scanLuckyDraw({
+      phone,
+      name,
+      province,
+      district,
+      precinct,
+      code,
+      emoney: parseFloat(emoney),
+      storeName,
+      recaptcha,
+      ...(extraData !== undefined ? { extraData } : {}),
+    });
+    res.json(result);
+  } catch (error) {
+    console.error("Lucky draw scan error:", error?.response?.data || error.message);
+    const apiError = error?.response?.data;
+    if (apiError) return res.status(error.response.status).json(apiError);
+    res.status(500).json({ statusCode: -1, message: "Lỗi hệ thống, vui lòng thử lại.", data: null, isError: true });
+  }
+};
+
+exports.postLuckyDrawConfirmOtp = async (req, res) => {
+  try {
+    const { phone, otp } = req.body;
+    const result = await apiService.confirmOtpLuckyDraw({ phone, otp });
+    res.json(result);
+  } catch (error) {
+    console.error("Lucky draw confirm-otp error:", error?.response?.data || error.message);
+    const apiError = error?.response?.data;
+    if (apiError) return res.status(error.response.status).json(apiError);
+    res.status(500).json({ statusCode: -1, message: "Lỗi hệ thống, vui lòng thử lại.", data: null, isError: true });
+  }
+};
+
+exports.postLuckyDrawResendOtp = async (req, res) => {
+  try {
+    const { phone } = req.body;
+    const result = await apiService.resendOtpLuckyDraw({ phone });
+    res.json(result);
+  } catch (error) {
+    console.error("Lucky draw resend-otp error:", error?.response?.data || error.message);
+    const apiError = error?.response?.data;
+    if (apiError) return res.status(error.response.status).json(apiError);
+    res.status(500).json({ statusCode: -1, message: "Lỗi hệ thống, vui lòng thử lại.", data: null, isError: true });
+  }
+};

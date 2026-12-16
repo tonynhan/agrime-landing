@@ -1,0 +1,123 @@
+<style>
+    :root {
+        --footer-bg: url('src/assets/images/footer_img.png');
+        --primary-color: #007445;
+    }
+
+    footer {
+        position: relative;
+        background: linear-gradient(to top, #CBF692, #FFFFFF);
+        color: #333;
+        font-size: 14px;
+        background-blend-mode: multiply;
+        z-index: 2;
+        padding-bottom: 250px;
+        /* Chừa khoảng trống để ảnh không bị che */
+    }
+
+    .footer-container {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+    }
+
+    .footer-img {
+        width: 100%;
+        display: block;
+    }
+
+    .text-center.py-3.border-top.mt-4 {
+        border-top: 2px solid var(--primary-color);
+        text-align: left;
+        padding-left: 20px;
+    }
+</style>
+
+<footer>
+    <div class="container">
+        <!-- Row chứa logo -->
+        <div class="row justify-content-start mb-4">
+            <div class="col-md-6 d-flex justify-content-start  gap-4">
+                <a class="navbar-brand d-flex align-items-start " href="#">
+                    <img src="src/assets/images/logo_dcm_1.png" alt="logo_dcm_1" style="height: 70px;">
+                </a>
+                <a class="navbar-brand d-flex align-items-start " href="#">
+                    <img src="src/assets/images/logoCSA 1.png" alt="logoCSA_1" style="height: 70px;">
+                </a>
+            </div>
+        </div>
+
+        <!-- Row chứa thông tin -->
+        <div class="row">
+            <!-- Trụ sở chính -->
+            <div class="col-md-3">
+                <h5 t="headquarters" class="fw-bold" style="color: #003721;">TRỤ SỞ CHÍNH</h5>
+                <p t="address-hq" style="color: #003721;">Lô D Khu Công Nghiệp Khí - Điện - Đạm, Phường 1, TP. Cà Mau, tỉnh Cà Mau,
+                    Việt Nam</p>
+                <p t="phone-hq" style="color: #003721;">📞 0290.381.9000 | Fax: 0290.390.5501</p>
+                <p t="email-hq" style="color: #003721;">✉️ info@pvcfc.com.vn</p>
+
+                <h9 t="hcm-office" style="color: #003721;" class="fw-bold">VĂN PHÒNG HỒ CHÍ MINH</h9>
+                <p t="hcm-address" style="color: #003721;">173-179 Đường Trương Văn Bang, P. Thạnh Mỹ Lợi, TP. Thủ Đức, TP. Hồ Chí Minh
+                </p>
+                <p t="hcm-phone" style="color: #003721;">📞 028.2208.5555</p>
+
+                <h9 t="report-info" style="color: #003721;" class="fw-bold mt-3">TIẾP NHẬN THÔNG TIN CẢNH BÁO SAI PHẠM</h9>
+                <p t="report-phone" style="color: #003721;">📞 0798 041 041</p>
+                <p t="report-email" style="color: #003721;">✉️ tiepnhanthongtin@pvcfc.com.vn</p>
+            </div>
+
+            <!-- GIỚI THIỆU VỀ PVCFC -->
+            <div class="col-md-3">
+                <h5 t="pvcfc-introduction" style="color: #003721;" class="fw-bold">GIỚI THIỆU VỀ PVCFC</h5>
+                <ul style="color: #003721;" class="list-unstyled">
+                    <li><a href="#" t="about-us-title" class="text-dark text-decoration-none" style="color: #003721;">Về chúng tôi</a></li>
+                </ul>
+            </div>
+
+            <!-- Liên kết nhanh -->
+            <div class="col-md-3" style="color: #003721;">
+                <h5 t="quick-links" style="color: #003721;" class="fw-bold">LIÊN KẾT NHANH</h5>
+                <ul class="list-unstyled">
+                    <li><a t="products-title" href="#" class="text-dark text-decoration-none" style="color: #003721;">Sản phẩm</a></li>
+                    <li><a t="contact-title" href="#" class="text-dark text-decoration-none" style="color: #003721;">Liên hệ</a></li>
+                </ul>
+            </div>
+
+            <!-- Kết nối mạng xã hội -->
+            <div class="col-md-3">
+                <h5 t="connect-with-us" class="fw-bold" style="color: #003721;">KẾT NỐI VỚI CHÚNG TÔI</h5>
+                <div class="d-flex gap-3">
+                    <a href="#">
+                        <img style="filter: invert(21%) sepia(85%) saturate(446%) hue-rotate(101deg) brightness(93%) contrast(89%);"
+                            src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/facebook.svg" alt="Facebook"
+                            width="24">
+                    </a>
+                    <a href="#">
+                        <img style="filter: invert(21%) sepia(85%) saturate(446%) hue-rotate(101deg) brightness(93%) contrast(89%);"
+                            src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/youtube.svg" alt="YouTube"
+                            width="24">
+                    </a>
+                    <a href="#">
+                        <img style="filter: invert(21%) sepia(85%) saturate(446%) hue-rotate(101deg) brightness(93%) contrast(89%);"
+                            src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg" alt="Instagram"
+                            width="24">
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div style="text-align: left; padding: 12px 0; border-top: 1px solid #007445; margin-bottom: 40px;">
+            <p t="copyright" style="margin-bottom: 0; color: #003721;">Copyright 2025. © All rights reserved</p>
+        </div>
+    </div>
+    <div class="footer-container">
+        <img src="src/assets/images/footer_img.png" class="footer-img" />
+    </div>
+</footer>
+<!-- <div class="footer-container">
+    <img src="src/assets/images/footer_img.png" class="footer-img" />
+</div> -->

@@ -1,0 +1,35 @@
+/* ====== Import Font Roboto ====== */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap');
+
+/* ====== Định nghĩa biến màu ====== */
+:root {
+    --primary-color: #007445;
+    --secondary-color: #005a34;
+    --text-color: #333;
+    --background-color: #f8f9fa;
+    --white-color: #ffffff;
+    --gray-color: #6c757d;
+    --font-family: 'Roboto', sans-serif;
+}
+
+/* ====== Reset CSS cơ bản ====== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ====== Navbar Styles ====== */
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link:focus {
+    font-weight: bold;
+    color: var(--primary-color) !important;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 768px) {
+    .container {
+        width: 95%;
+    }
+}
+

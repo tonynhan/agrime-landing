@@ -1,0 +1,12 @@
+{
+    "watch": [
+        "app.js",
+        "views/",
+        "routes/"
+    ],
+    "ext": "js,ejs",
+    "ignore": [
+        "node_modules/"
+    ],
+    "exec": "node app.js"
+}

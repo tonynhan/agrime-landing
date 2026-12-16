@@ -1,0 +1,236 @@
+<div
+    class="bg-gradient-to-r from-[#007445] to-[#60BF0B] px-4 sm:px-8 md:px-10 pt-[86px] sm:pt-[80px] w-full flex items-center min-h-[120px] sm:min-h-[120px] md:min-h-[160px]">
+    <a t="home" class="text-white hover:text-gray-300 mr-2 text-sm sm:text-base" href="/">Trang chủ</a>
+    <span class="text-white mr-2 text-sm sm:text-base">></span>
+    <span t="product" class="text-white text-sm sm:text-base">Sản phẩm</span>
+</div>
+<main class="container mx-auto px-12 sm:px-16 mb-10">
+    <div class="bg-[#F5FFEB] rounded shadow px-4 sm:px-6 pt-4 sm:pt-6">
+        <div class="relative px-2 sm:px-4 md:px-6 pt-4 sm:pt-6">
+            <div
+                class="relative inline-block w-full max-w-[200px] sm:max-w-[300px] md:max-w-[200px] lg:max-w-[300px] mx-auto">
+                <div class="image-wrapper relative w-full">
+                    <img src="/assets/images/chinh_sach_bao_mat.png" alt="Chính sách bảo mật"
+                        class="w-full h-auto mb-4 -translate-x-8 sm:-translate-x-4 md:-translate-x-6 lg:-translate-x-14">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-2/3 -translate-y-1/2 text-white text-[12px] sm:text-xs md:text-sm lg:text-base font-bold text-center drop-shadow-lg whitespace-nowrap px-0 sm:px-2 pt-2 sm:pt-2"
+                        t="fertilizerBrandName">
+                        THÔNG TIN LIÊN HỆ
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center mt-4">
+            <div></div>
+            <a id="view-all" class="text-green-700 hover:underline text-sm sm:text-base" href="#">
+                <span t="view-all"> Xem tất cả</span>
+                <i class="fas fa-arrow-down"></i>
+            </a>
+        </div>
+
+        <!-- Container để chứa các sản phẩm động -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 mt-6" id="product-container">
+        </div>
+
+        <!-- Phân trang -->
+        <div class="flex justify-center mt-2 pb-4" id="pagination-section">
+            <nav class="inline-flex space-x-2 pagination">
+                <a class="prev-page px-2 sm:px-3 py-1 bg-green-200 text-green-700 rounded" href="#">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                <!-- Các số trang sẽ được tạo động bằng JS -->
+                <a class="next-page px-2 sm:px-3 py-1 bg-green-200 text-green-700 rounded" href="#">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </nav>
+        </div>
+    </div>
+</main>
+
+<script>
+    const fakeProducts = [
+        {
+            id: 1,
+            name: "PVCFC - CSA - Urea 50kg",
+            image: "/assets/images/PVCFC_CSA_Urea_50kg-front_sp_1.png",
+            link: "/product/1",
+            nts: "46%",
+            p2o5hh: "0%",
+            k2ohh: "0%",
+            biuret: "≤ 1%",
+            moisture: "2%"
+        },
+        {
+            id: 2,
+            name: "PVCFC - CSA - NPK 16-16-8 50kg",
+            image: "/assets/images/PVCFC_CSA_16-16-8_50kg-front_sp_4.png",
+            link: "/product/2",
+            nts: "16%",
+            p2o5hh: "16%",
+            k2ohh: "8%",
+            biuret: "---",
+            moisture: "2%"
+        },
+        {
+            id: 3,
+            name: "PVCFC - CSA - NPK 18-6-18 50kg",
+            image: "/assets/images/PVCFC_CSA_18-6-18_CSA_50kg-front_sp_3.png",
+            link: "/product/3",
+            nts: "18%",
+            p2o5hh: "6%",
+            k2ohh: "18%",
+            biuret: "---",
+            moisture: "2%"
+        },
+        {
+            id: 4,
+            name: "PVCFC - CSA - NPK 20-15-8 50kg",
+            image: "/assets/images/PVCFC_CSA_20-15-8_50kg-front_sp_2.png",
+            link: "/product/4",
+            nts: "20%",
+            p2o5hh: "15%",
+            k2ohh: "8%",
+            biuret: "---",
+            moisture: "2%"
+        }
+    ];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const itemsPerPage = 4;
+        const productContainer = document.getElementById('product-container');
+        const paginationContainer = document.querySelector('.pagination');
+        const paginationSection = document.getElementById('pagination-section');
+        const viewAllButton = document.getElementById('view-all');
+        const totalPages = Math.ceil(fakeProducts.length / itemsPerPage);
+        let currentPage = 1;
+        let isViewAll = false;
+
+        function createProductItem(product) {
+            const lang = localStorage.getItem('selectedLanguage') || 'en';
+            return `
+                <div class="bg-white shadow-md rounded-lg relative product-item group w-56 sm:w-64 lg:w-80 aspect-[3/4] flex flex-col mx-auto mb-8">
+                    <div class="relative bg-gradient-to-t from-[#46AB59] to-[#EAFFD9] p-2 sm:p-4 pt-[30px] sm:pt-[40px] lg:pt-[50px] rounded-tl-lg rounded-tr-lg flex-1">
+                        <div class="relative flex justify-center">
+                            <img alt="${product.name}" class="mx-auto max-w-full w-24 sm:w-32 lg:w-40 object-contain max-h-32 sm:max-h-48 lg:max-h-56" src="${product.image}" loading="lazy" />
+                            <img src="/assets/images/do_bong_san_pham.png" alt="icon đổ bóng" class="absolute bottom-[-16px] sm:bottom-[-20px] lg:bottom-[-24px] z-0 w-16 sm:w-20 lg advancements24" loading="lazy" />
+                        </div>
+                    </div>
+                    <div class="p-2 sm:p-3 lg:p-4 bg-[#F5FFEB] relative z-10 rounded-lg">
+                        <h2 class="text-center text-green-700 font-bold relative py-1 sm:py-2 lg:py-3 text-[10px] sm:text-xs lg:text-sm">
+                            ${product.name}
+                            <div class="absolute top-0 left-0 w-0 h-0 border-t-[10px] sm:border-t-[12px] lg:border-t-[15px] border-r-[10px] sm:border-r-[12px] lg:border-r-[15px] border-transparent border-t-green-700"></div>
+                        </h2>
+                        <a class="mt-1 sm:mt-1 lg:mt-2 block text-center text-green-700 border border-green-700 rounded-full py-1 px-2 sm:px-2 lg:px-3 hover:underline group-hover:invisible transition-colors duration-300 z-30 w-full mx-auto text-[10px] sm:text-xs lg:text-sm" href="${product.link}?lang=${lang}">
+                            <data class="shadow-none" t="view-more">Xem thêm</data>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="absolute inset-0 p-2 sm:p-3 lg:p-4 bg-[#0E690ED9] opacity-0 group-hover:opacity-85 transition-opacity duration-300 flex flex-col justify-between items-center text-white rounded-lg z-20">
+                        <div class="text-center px-1 sm:px-2 py-1 sm:py-2">
+                            <h3 class="text-[12px] sm:text-sm lg:text-base font-bold">${product.name}</h3>
+                            <div class="mt-1 sm:mt-1 lg:mt-2 grid grid-cols-2 gap-x-1 sm:gap-x-2 gap-y-1 text-left text-[10px] sm:text-xs lg:text-sm">
+                                <span t="nutritionComponents" class="font-semibold col-span-2 text-center">Thành phần dinh dưỡng</span>
+                                <span t="totalNitrogen" class="font-semibold">Đạm tổng số (Nts):</span>
+                                <span class="text-right">${product.nts}</span>
+                                <span t="effectivePhosphorus" class="font-semibold">Lân hữu hiệu (P₂O₅hh):</span>
+                                <span class="text-right">${product.p2o5hh}</span>
+                                <span t="effectivePotassium" class="font-semibold">Kali hữu hiệu (K₂Ohh):</span>
+                                <span class="text-right">${product.k2ohh}</span>
+                                <span t="biuret" class="font-semibold">Biuret:</span>
+                                <span class="text-right">${product.biuret}</span>
+                                <span t="moisture" class="font-semibold">Độ ẩm:</span>
+                                <span class="text-right">${product.moisture}</span>
+                            </div>
+                        </div>
+                        <a class="block text-center text-white border border-white rounded-full py-1 px-2 sm:px-2 lg:px-3 hover:bg-white hover:text-green-700 transition-colors duration-300 z-30 w-full mx-auto invisible group-hover:visible mb-2 text-[10px] sm:text-xs lg:text-sm" href="${product.link}?lang=${lang}">
+                            <data t="view-more">Xem thêm</data>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Hàm hiển thị sản phẩm theo trang
+        function showPage(page) {
+            productContainer.innerHTML = '';
+            if (isViewAll) {
+                fakeProducts.forEach(product => {
+                    productContainer.innerHTML += createProductItem(product);
+                });
+                paginationSection.classList.add('hidden');
+            } else {
+                const start = (page - 1) * itemsPerPage;
+                const end = Math.min(start + itemsPerPage, fakeProducts.length);
+                for (let i = start; i < end; i++) {
+                    productContainer.innerHTML += createProductItem(fakeProducts[i]);
+                }
+                if (totalPages <= 1) {
+                    paginationSection.classList.add('hidden');
+                } else {
+                    paginationSection.classList.remove('hidden');
+                    updatePagination(page);
+                }
+            }
+        }
+
+        // Cập nhật giao diện phân trang
+        function updatePagination(page) {
+            document.querySelectorAll('.pagination a:not(.prev-page):not(.next-page)').forEach((link, index) => {
+                link.classList.toggle('bg-green-500', index + 1 === page);
+                link.classList.toggle('text-white', index + 1 === page);
+                link.classList.toggle('bg-green-200', index + 1 !== page);
+                link.classList.toggle('text-green-700', index + 1 !== page);
+            });
+        }
+
+        // Tạo các nút phân trang động
+        function createPagination() {
+            if (totalPages <= 1) return;
+            for (let i = 1; i <= totalPages; i++) {
+                const pageLink = document.createElement('a');
+                pageLink.href = '#';
+                pageLink.className = 'px-2 sm:px-3 py-1 bg-green-200 text-green-700 rounded';
+                pageLink.textContent = i;
+                pageLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    isViewAll = false;
+                    showPage(currentPage);
+                });
+                paginationContainer.insertBefore(pageLink, paginationContainer.querySelector('.next-page'));
+            }
+        }
+
+        // Xử lý nút Previous
+        document.querySelector('.prev-page').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (currentPage > 1) {
+                currentPage--;
+                isViewAll = false;
+                showPage(currentPage);
+            }
+        });
+
+        // Xử lý nút Next
+        document.querySelector('.next-page').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (currentPage < totalPages) {
+                currentPage++;
+                isViewAll = false;
+                showPage(currentPage);
+            }
+        });
+
+        // Xử lý nút "Xem tất cả"
+        viewAllButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            isViewAll = true;
+            showPage(currentPage);
+        });
+
+        // Khởi tạo
+        createPagination();
+        showPage(currentPage);
+    });
+</script>

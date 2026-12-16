@@ -1,0 +1,111 @@
+import translations from "./translations.js";
+
+// Biến flag để kiểm soát việc tải lại trang
+let isLanguageChanging = false;
+
+function changeLanguage(lang) {
+    if (isLanguageChanging) return;
+
+    // Cập nhật nội dung dựa trên translations
+    document.querySelectorAll("[t]").forEach(element => {
+        const key = element.getAttribute("t");
+        if (translations[lang] && translations[lang][key]) {
+            if (element.tagName.toLowerCase() === "input" || element.tagName.toLowerCase() === "textarea") {
+                element.setAttribute("placeholder", translations[lang][key]);
+            } else {
+                element.textContent = translations[lang][key];
+            }
+        }
+    });
+
+    // Cập nhật carousel reviews
+    if (typeof window.updateCarouselReviews === "function") {
+        window.updateCarouselReviews(lang);
+    }
+
+    // Lưu ngôn ngữ vào localStorage
+    localStorage.setItem("selectedLanguage", lang);
+
+    // Thông báo cho các page script về việc thay đổi ngôn ngữ
+    document.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang } }));
+
+    // Cập nhật giao diện dropdown
+    updateDropdownDisplay(lang);
+
+    // Reset dropdowns và radio buttons trong trang contact (nếu tồn tại)
+    if (typeof window.resetDropdowns === "function") {
+        window.resetDropdowns(false);
+        console.log("chọn xã");
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.checked = false;
+        });
+    }
+
+    // Kiểm tra và cập nhật URL nếu cần
+    const currentUrl = new URL(window.location.href);
+    const path = currentUrl.pathname;
+    const urlParams = new URLSearchParams(currentUrl.search);
+    const currentLang = urlParams.get("lang");
+
+    const productPathRegex = /^\/product\/\d+$/;
+    if (productPathRegex.test(path) && urlParams.has("lang") && currentLang !== lang) {
+        isLanguageChanging = true;
+        urlParams.set("lang", lang);
+        currentUrl.search = urlParams.toString();
+        window.location.href = currentUrl.toString();
+    }
+}
+function updateDropdownDisplay(lang) {
+    const selectedItem = document.querySelector(`#languageDropdown .dropdown-item[data-lang="${lang}"]`);
+    if (selectedItem) {
+        const selectedFlag = selectedItem.querySelector("img").src;
+        const selectedText = selectedItem.textContent.trim();
+
+        const toggle = document.getElementById("languageToggle");
+        if (toggle) {
+            toggle.innerHTML = `<img src="${selectedFlag}" alt="${selectedText} Flag" class="mr-2 w-6 h-6 rounded-full"> <span id="langText">${selectedText}</span> <i class="fas fa-chevron-down ml-2"></i>`;
+        }
+    }
+}
+
+function setupDropdown() {
+    const dropdownButton = document.getElementById("languageToggle");
+    const dropdownMenu = document.getElementById("languageDropdown");
+
+    if (dropdownButton && dropdownMenu) {
+        dropdownButton.addEventListener("click", (e) => {
+            e.stopPropagation();
+            dropdownMenu.classList.toggle("hidden");
+        });
+
+        document.querySelectorAll("#languageDropdown .dropdown-item").forEach(item => {
+            item.addEventListener("click", function (e) {
+                e.stopPropagation();
+                const lang = this.getAttribute("data-lang");
+                changeLanguage(lang);
+                dropdownMenu.classList.add("hidden");
+            });
+        });
+
+        document.addEventListener("click", (event) => {
+            if (!dropdownButton.contains(event.target) && !dropdownMenu.contains(event.target)) {
+                dropdownMenu.classList.add("hidden");
+            }
+        });
+    } else {
+        console.error("Không tìm thấy languageToggle hoặc languageDropdown trong DOM");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const langFromUrl = urlParams.get("lang");
+    const savedLanguage = localStorage.getItem("selectedLanguage") || "vi";
+    const initialLanguage = langFromUrl || savedLanguage;
+
+    isLanguageChanging = false;
+    changeLanguage(initialLanguage);
+    setupDropdown();
+});
+
+export { changeLanguage };

@@ -1,0 +1,1043 @@
+<!-- reCAPTCHA v3 -->
+<script src="https://www.google.com/recaptcha/api.js?render=<%= recaptchaSiteKey %>"></script>
+
+<!-- Hidden i18n spans dùng cho JS động -->
+<span id="i18n-select-province" t="lucky-draw-select-province" class="hidden">Chọn tỉnh / thành phố</span>
+<span id="i18n-not-found" t="lucky-draw-not-found" class="hidden">Không tìm thấy</span>
+<span id="i18n-submit-btn" t="lucky-draw-submit-btn" class="hidden">Xác nhận tham gia</span>
+<span id="i18n-processing" t="lucky-draw-processing" class="hidden">Đang xử lý...</span>
+<span id="i18n-province-required" t="lucky-draw-province-required" class="hidden">Vui lòng chọn tỉnh / thành phố.</span>
+<span id="i18n-select-district" t="lucky-draw-select-district" class="hidden">Chọn quận / huyện</span>
+<span id="i18n-district-required" t="lucky-draw-district-required" class="hidden">Vui lòng chọn quận / huyện.</span>
+<span id="i18n-select-ward" t="lucky-draw-select-ward" class="hidden">Chọn phường / xã</span>
+<span id="i18n-ward-required" t="lucky-draw-ward-required" class="hidden">Vui lòng chọn phường / xã.</span>
+<span id="i18n-connection-error" t="lucky-draw-connection-error" class="hidden">Không thể kết nối đến máy chủ. Vui lòng thử lại.</span>
+<span id="i18n-otp-sent-to" t="lucky-draw-otp-sent-to" class="hidden">Mã OTP đã được gửi đến số điện thoại</span>
+<span id="i18n-otp-placeholder" t="lucky-draw-otp-placeholder" class="hidden">Nhập 6 chữ số</span>
+<span id="i18n-otp-verify-btn" t="lucky-draw-otp-verify-btn" class="hidden">Xác nhận OTP</span>
+<span id="i18n-otp-resend-btn" t="lucky-draw-otp-resend-btn" class="hidden">Gửi lại mã</span>
+<span id="i18n-otp-resend-countdown" t="lucky-draw-otp-resend-countdown" class="hidden">Gửi lại mã sau {seconds}s</span>
+<span id="i18n-otp-expired-countdown" t="lucky-draw-otp-expired-countdown" class="hidden">Mã có hiệu lực trong {time}</span>
+<span id="i18n-otp-expired" t="lucky-draw-otp-expired" class="hidden">Mã OTP đã hết hạn, vui lòng gửi lại mã.</span>
+<span id="i18n-otp-resent" t="lucky-draw-otp-resent" class="hidden">Đã gửi lại mã OTP mới.</span>
+<span id="i18n-otp-back-btn" t="lucky-draw-otp-back-btn" class="hidden">Quay lại</span>
+
+<!-- Page wrapper with optional background -->
+<div style="min-height: 100vh; background-color: #ffffff; padding-bottom: 5rem; overflow: hidden;<% if (backgroundImage) { %> background-image: url('<%= backgroundImage %>'); background-size: cover; background-position: center; background-repeat: no-repeat;<% } %>">
+
+<!-- Header banner -->
+<div class="bg-gradient-to-r from-[#007445] to-[#60BF0B] px-4 sm:px-8 md:px-10 pt-[86px] sm:pt-[80px] w-full flex items-center min-h-[120px] sm:min-h-[160px] md:min-h-[160px]">
+    <div class="flex items-center text-sm sm:text-base">
+        <a class="text-white hover:text-gray-300 mr-2" href="/" t="home">Trang chủ</a>
+        <span class="text-white mr-2">></span>
+        <span class="text-white" t="lucky-draw">Quay Số May Mắn</span>
+    </div>
+</div>
+
+<main class="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 my-10">
+    <div class="max-w-md mx-auto">
+        <div class="bg-[#F5FFEB] rounded-lg shadow-lg">
+
+            <% if (!hasActiveProgram) { %>
+            <!-- No active program -->
+            <div class="py-10 px-6 text-center">
+                <!-- Illustration -->
+                <div class="relative inline-block">
+                    <img src="/assets/images/no-program.png" alt="No program" class="w-48 h-48 object-contain mx-auto" />
+                </div>
+
+                <p class="text-[#007445] font-bold text-sm tracking-wide mb-2 uppercase" t="lucky-draw-no-program-title">Không có chương trình tại thời điểm này</p>
+                <div class="w-10 h-0.5 bg-[#60BF0B] mx-auto mb-3 rounded-full"></div>
+
+                <div class="text-gray-500 text-sm leading-relaxed space-y-1">
+                    <p t="lucky-draw-no-program-line1">Cảm ơn Quý khách đã quan tâm.</p>
+                    <p t="lucky-draw-no-program-line2">Hiện tại chưa có chương trình nào đang diễn ra.</p>
+                    <p t="lucky-draw-no-program-line3">Vui lòng theo dõi các thông báo từ AgriMe để cập nhật những chương trình mới nhất.</p>
+                </div>
+            </div>
+            <% } else { %>
+
+            <!-- Form -->
+            <form id="luckyDrawForm" class="p-3 sm:p-4 space-y-2">
+
+                <!-- Số điện thoại -->
+                <div data-field="phone">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="lucky-draw-phone-label">Số điện thoại</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <input
+                        id="phone" name="phone" type="tel"
+                        t="lucky-draw-phone-placeholder"
+                        placeholder="VD: 0901234567"
+                        inputmode="numeric"
+                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
+                        required
+                        onkeypress="return /[0-9]/.test(event.key)"
+                        oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                    />
+                </div>
+
+                <!-- Họ tên -->
+                <div data-field="name">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="full-name">Họ và tên</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <input
+                        id="name" name="name" type="text"
+                        t="lucky-draw-name-placeholder"
+                        placeholder="VD: Nguyễn Văn A"
+                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
+                        required
+                    />
+                </div>
+
+                <!-- Tỉnh/thành -->
+                <div data-field="province">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="lucky-draw-province-label">Tỉnh / Thành phố</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <button type="button" id="provinceBtn"
+                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-[#007445]">
+                            <span id="provinceBtnText" class="text-gray-400">Chọn tỉnh / thành phố</span>
+                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                        <input type="hidden" id="province" name="province" />
+
+                        <!-- Dropdown panel -->
+                        <div id="provinceDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
+                            <div class="p-3 border-b border-gray-100">
+                                <div class="relative">
+                                    <input type="text" id="provinceSearch"
+                                        t="lucky-draw-search-province"
+                                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007445]"
+                                        placeholder="Tìm tỉnh / thành...">
+                                    <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                </div>
+                            </div>
+                            <ul id="provinceList" class="max-h-52 overflow-y-auto divide-y divide-gray-100 text-sm"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quận/Huyện -->
+                <div data-field="district">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="lucky-draw-district-label">Quận / Huyện</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <button type="button" id="districtBtn"
+                            disabled
+                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-gray-100 text-sm text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-[#007445] disabled:opacity-60 disabled:cursor-not-allowed">
+                            <span id="districtBtnText" class="text-gray-400">Chọn quận / huyện</span>
+                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                        <input type="hidden" id="district" name="district" />
+
+                        <!-- Dropdown panel -->
+                        <div id="districtDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
+                            <div class="p-3 border-b border-gray-100">
+                                <div class="relative">
+                                    <input type="text" id="districtSearch"
+                                        t="lucky-draw-search-district"
+                                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007445]"
+                                        placeholder="Tìm quận / huyện...">
+                                    <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                </div>
+                            </div>
+                            <ul id="districtList" class="max-h-52 overflow-y-auto divide-y divide-gray-100 text-sm"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phường/Xã -->
+                <div data-field="precinct">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="lucky-draw-ward-label">Phường / Xã</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <button type="button" id="wardBtn"
+                            disabled
+                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-gray-100 text-sm text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-[#007445] disabled:opacity-60 disabled:cursor-not-allowed">
+                            <span id="wardBtnText" class="text-gray-400">Chọn phường / xã</span>
+                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                        <input type="hidden" id="precinct" name="precinct" />
+
+                        <!-- Dropdown panel -->
+                        <div id="wardDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
+                            <div class="p-3 border-b border-gray-100">
+                                <div class="relative">
+                                    <input type="text" id="wardSearch"
+                                        t="lucky-draw-search-ward"
+                                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007445]"
+                                        placeholder="Tìm phường / xã...">
+                                    <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                </div>
+                            </div>
+                            <ul id="wardList" class="max-h-52 overflow-y-auto divide-y divide-gray-100 text-sm"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mã QR -->
+                <div data-field="code">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="lucky-draw-qr-label">Mã QR trên bao phân</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <input
+                        id="code" name="code" type="text"
+                        t="lucky-draw-qr-placeholder"
+                        placeholder="VD: DCM-XXXX-YYYY"
+                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
+                        required
+                    />
+                </div>
+
+                <!-- Emoney -->
+                <div data-field="emoney">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="lucky-draw-emoney-label">Số Emoney</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <input
+                        id="emoney" name="emoney" type="number" step="0.01" min="0"
+                        t="lucky-draw-emoney-placeholder"
+                        placeholder="VD: 1500"
+                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
+                        required
+                    />
+                </div>
+
+                <!-- Tên cửa hàng -->
+                <div data-field="storeName">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
+                        <span class="field-label" t="lucky-draw-store-label">Tên cửa hàng</span> <span class="required-mark text-red-500">*</span>
+                    </label>
+                    <input
+                        id="storeName" name="storeName" type="text"
+                        t="lucky-draw-store-placeholder"
+                        placeholder="VD: Cửa hàng ABC"
+                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
+                        required
+                    />
+                </div>
+
+                <!-- Dynamic extra fields (isDefault=0) inserted here by JS -->
+                <div id="dynamicFieldsAnchor"></div>
+
+                <!-- reCAPTCHA notice -->
+                <p class="text-xs text-gray-400 text-center">
+                    <span t="lucky-draw-recaptcha-notice">Trang này được bảo vệ bởi reCAPTCHA.</span>
+                    <a href="https://policies.google.com/privacy" target="_blank" class="underline" t="privacy-policy">Chính sách bảo mật</a>
+                    &amp;
+                    <a href="https://policies.google.com/terms" target="_blank" class="underline" t="lucky-draw-terms">Điều khoản</a>.
+                </p>
+
+                <!-- Submit -->
+                <button type="submit" id="submitBtn"
+                    class="w-full bg-[#037644] text-white py-2 px-5 rounded-full font-semibold text-sm hover:bg-[#025c36] active:bg-[#025c36] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    <span id="submitBtnText" t="lucky-draw-submit-btn">Xác nhận tham gia</span>
+                    <svg id="submitSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                    </svg>
+                </button>
+            </form>
+            <% } %>
+        </div>
+    </div>
+</main>
+
+<!-- Tải ứng dụng -->
+<div class="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 ">
+    <div class="max-w-md mx-auto bg-[#F5FFEB] rounded-lg shadow-lg px-4 py-4 flex flex-col sm:flex-row items-center gap-4">
+        <div class="flex-1">
+            <h5 t="download-app" class="font-bold text-[#003721] text-sm mb-1">TẢI ỨNG DỤNG AGRI-ME</h5>
+            <p t="download-app-desc" class="text-[#003721] text-xs opacity-70">Quản lý phân bón thông minh trên điện thoại của bạn</p>
+        </div>
+        <!-- Desktop: QR code -->
+        <div class="hidden sm:flex flex-col items-center gap-1">
+            <div id="luckyDrawAppQrCode" class="bg-white p-1.5 rounded-lg shadow-sm inline-block"></div>
+            <p t="scan-qr-download" class="text-xs text-[#003721] opacity-70">Quét để tải app</p>
+        </div>
+        <!-- Mobile: nút -->
+        <div class="sm:hidden w-full">
+            <a href="/download"
+                class="flex items-center justify-center gap-2 bg-[#007445] text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-[#005c35] transition-colors">
+                <i class="fas fa-mobile-alt"></i>
+                <span t="download-app-btn">Tải ứng dụng ngay</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+</div><!-- end page wrapper -->
+
+<!-- ===== MODAL KẾT QUẢ ===== -->
+<div id="resultModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 px-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full text-center overflow-hidden">
+
+        <!-- Win state -->
+        <div id="modalWin" class="hidden">
+            <div class="bg-gradient-to-r from-[#007445] to-[#60BF0B] px-6 py-5">
+                <div class="text-4xl mb-2">🎉</div>
+                <h2 class="text-white text-xl font-bold" t="lucky-draw-win-title">Chúc Mừng!</h2>
+            </div>
+            <div class="p-6">
+                <p id="winMessage" class="text-[#003721] font-semibold mb-4 text-base"></p>
+                <div id="prizeImageWrapper" class="hidden mb-4">
+                    <img id="prizeImage" src="" alt="Phần thưởng" class="mx-auto max-h-48 rounded-lg object-contain" />
+                </div>
+                <p id="prizeName" class="text-[#007445] font-bold text-lg mb-4"></p>
+                <button onclick="closeModal()" class="bg-[#037644] text-white py-2 px-8 rounded-full hover:bg-[#025c36] transition-colors text-sm font-semibold" t="close">Đóng</button>
+            </div>
+        </div>
+
+        <!-- Lose state -->
+        <div id="modalLose" class="hidden">
+            <div class="bg-gray-100 px-6 py-5">
+                <div class="text-4xl mb-2">🍀</div>
+                <h2 class="text-gray-700 text-xl font-bold" t="thank-you">Cảm ơn bạn!</h2>
+            </div>
+            <div class="p-6">
+                <p id="loseMessage" class="text-gray-600 mb-6 text-sm leading-relaxed"></p>
+                <button onclick="closeModal()" class="bg-[#037644] text-white py-2 px-8 rounded-full hover:bg-[#025c36] transition-colors text-sm font-semibold" t="close">Đóng</button>
+            </div>
+        </div>
+
+        <!-- Error state -->
+        <div id="modalError" class="hidden">
+            <div class="bg-red-50 px-6 py-5">
+                <div class="text-4xl mb-2">⚠️</div>
+                <h2 class="text-red-600 text-xl font-bold" t="lucky-draw-error-title">Có lỗi xảy ra</h2>
+            </div>
+            <div class="p-6">
+                <p id="errorMessage" class="text-gray-600 mb-6 text-sm leading-relaxed"></p>
+                <button onclick="closeModal()" class="bg-red-500 text-white py-2 px-8 rounded-full hover:bg-red-600 transition-colors text-sm font-semibold" t="close">Đóng</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===== MODAL OTP ===== -->
+<div id="otpModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 px-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full text-center overflow-hidden">
+        <div class="bg-gradient-to-r from-[#007445] to-[#60BF0B] px-6 py-5">
+            <div class="text-4xl mb-2">📱</div>
+            <h2 class="text-white text-xl font-bold" t="lucky-draw-otp-title">Xác Nhận OTP</h2>
+        </div>
+        <div class="p-6">
+            <p class="text-gray-600 text-sm mb-1">
+                <span t="lucky-draw-otp-sent-to">Mã OTP đã được gửi đến số điện thoại</span>
+                <span id="otpPhoneDisplay" class="font-semibold text-[#003721]"></span>
+            </p>
+            <p id="otpCountdownText" class="text-xs text-gray-400 mb-4"></p>
+
+            <input
+                id="otpInput" type="text" inputmode="numeric" maxlength="6"
+                t="lucky-draw-otp-placeholder"
+                placeholder="Nhập 6 chữ số"
+                class="w-full text-center tracking-widest text-lg px-2.5 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent mb-3"
+                onkeypress="return /[0-9]/.test(event.key)"
+                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+            />
+
+            <p id="otpErrorText" class="hidden text-red-500 text-xs mb-3"></p>
+
+            <button id="otpConfirmBtn" type="button"
+                class="w-full bg-[#037644] text-white py-2 px-5 rounded-full font-semibold text-sm hover:bg-[#025c36] active:bg-[#025c36] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mb-2">
+                <span id="otpConfirmBtnText" t="lucky-draw-otp-verify-btn">Xác nhận OTP</span>
+                <svg id="otpConfirmSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                </svg>
+            </button>
+
+            <button id="otpResendBtn" type="button"
+                class="w-full bg-white text-[#037644] border border-[#037644] py-2 px-5 rounded-full font-semibold text-sm hover:bg-[#F5FFEB] transition-colors disabled:opacity-50 disabled:cursor-not-allowed mb-2">
+                <span id="otpResendBtnText" t="lucky-draw-otp-resend-btn">Gửi lại mã</span>
+            </button>
+
+            <button id="otpBackBtn" type="button" class="text-gray-400 text-xs underline" t="lucky-draw-otp-back-btn">Quay lại</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const RECAPTCHA_SITE_KEY = '<%= recaptchaSiteKey %>';
+
+    const PROVINCES = <%- JSON.stringify(provinces) %>;
+    const FIELD_CONFIG = <%- JSON.stringify(extraData) %>;
+    const FIELD_CONFIG_MAP = Object.fromEntries(FIELD_CONFIG.map(f => [f.field, f]));
+    let DISTRICTS = [];
+    let WARDS = [];
+
+    const CODE_MESSAGES = {
+        vi: {
+            SQ000: 'Lỗi hệ thống',
+            SQ001: 'Thiếu thông tin bắt buộc',
+            SQ002: 'reCAPTCHA không hợp lệ',
+            SQ003: 'Quá nhiều yêu cầu, vui lòng thử lại sau',
+            SQ004: 'Số điện thoại đã bị khóa 15 phút do nhập sai liên tục',
+            SQ005: 'Mã QR không hợp lệ',
+            SQ006: 'Mã QR đã được sử dụng',
+            SQ007: 'Hiện chưa có chương trình',
+            SQ008: 'Mã OTP không hợp lệ hoặc đã hết hạn',
+            SQ009: 'Không có yêu cầu nào đang chờ, vui lòng thử lại từ đầu',
+            SQ101: 'Cảm ơn bạn đã tham gia! Chúc may mắn lần sau.',
+            SQ102: 'Chúc mừng! Bạn đã trúng thưởng.',
+            SQ103: 'Mã OTP đã được gửi đến số điện thoại của bạn',
+        },
+        en: {
+            SQ000: 'System error',
+            SQ001: 'Missing required information',
+            SQ002: 'Invalid reCAPTCHA',
+            SQ003: 'Too many requests, please try again later',
+            SQ004: 'Phone number locked for 15 minutes due to repeated invalid attempts',
+            SQ005: 'Invalid QR code',
+            SQ006: 'QR code already used',
+            SQ007: 'No active program',
+            SQ008: 'Invalid or expired OTP code',
+            SQ009: 'No pending request, please start again',
+            SQ101: 'Thank you for participating! Better luck next time.',
+            SQ102: 'Congratulations! You have won a prize.',
+            SQ103: 'An OTP code has been sent to your phone number',
+        },
+        kh: {
+            SQ000: 'កំហុសប្រព័ន្ធ',
+            SQ001: 'ព័ត៌មានចាំបាច់មិនគ្រប់គ្រាន់',
+            SQ002: 'reCAPTCHA មិនត្រឹមត្រូវ',
+            SQ003: 'ស្នើសុំច្រើនពេក សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ',
+            SQ004: 'លេខទូរស័ព្ទត្រូវបានបិទ ១៥ នាទី ដោយសារបញ្ចូលខុសជាប់ៗគ្នា',
+            SQ005: 'លេខកូដ QR មិនត្រឹមត្រូវ',
+            SQ006: 'លេខកូដ QR ត្រូវបានប្រើប្រាស់រួចហើយ',
+            SQ007: 'មិនមានកម្មវិធីសកម្ម',
+            SQ008: 'លេខកូដ OTP មិនត្រឹមត្រូវ ឬផុតកំណត់',
+            SQ009: 'មិនមានសំណើកំពុងរង់ចាំ សូមព្យាយាមម្តងទៀតពីដើម',
+            SQ101: 'អរគុណចំពោះការចូលរួម! សូមសំណាងល្អលើកក្រោយ',
+            SQ102: 'អបអរសាទរ! អ្នកបានឈ្នះរង្វាន់',
+            SQ103: 'លេខកូដ OTP ត្រូវបានផ្ញើទៅកាន់លេខទូរស័ព្ទរបស់អ្នក',
+        },
+    };
+
+    function getCodeMessage(code) {
+        if (!code) return null;
+        const lang = localStorage.getItem('selectedLanguage') || 'vi';
+        return (CODE_MESSAGES[lang] && CODE_MESSAGES[lang][code]) || null;
+    }
+
+    // ---- Dynamic form config ----
+    const COMBOBOX_FIELDS = new Set(['province', 'district', 'precinct']);
+
+    function getLangKey() {
+        const lang = localStorage.getItem('selectedLanguage') || 'vi';
+        return lang === 'kh' ? 'km' : lang;
+    }
+
+    function getFieldLabel(f) {
+        const key = getLangKey();
+        return f[`display_${key}`] || f.display_vi || '';
+    }
+
+    function configureForm() {
+        FIELD_CONFIG.forEach(f => {
+            const wrapper = document.querySelector(`[data-field="${f.field}"]`);
+            if (f.isDefault === 0 || f.isDefault == null) {
+                if (!wrapper && f.isShow) createDynamicField(f);
+                else if (wrapper) {
+                    wrapper.style.display = f.isShow ? '' : 'none';
+                    const labelEl = wrapper.querySelector('.field-label');
+                    if (labelEl) labelEl.textContent = getFieldLabel(f);
+                }
+                return;
+            }
+            if (!wrapper) return;
+            wrapper.style.display = f.isShow ? '' : 'none';
+            const labelEl = wrapper.querySelector('.field-label');
+            if (labelEl) labelEl.textContent = getFieldLabel(f);
+            const mark = wrapper.querySelector('.required-mark');
+            if (mark) mark.style.display = f.isRequired ? '' : 'none';
+            if (!COMBOBOX_FIELDS.has(f.field)) {
+                const input = wrapper.querySelector('input:not([type="hidden"])');
+                if (input) input.toggleAttribute('required', !!f.isRequired);
+            }
+        });
+    }
+
+    function createDynamicField(f) {
+        const isNumber = f.type === 'Number';
+        const label = getFieldLabel(f);
+        const wrapper = document.createElement('div');
+        wrapper.setAttribute('data-field', f.field);
+        wrapper.setAttribute('data-is-default', '0');
+        wrapper.innerHTML = `<label class="block text-xs font-semibold text-[#003721] mb-0.5">
+            <span class="field-label">${label}</span>${f.isRequired ? ' <span class="required-mark text-red-500">*</span>' : '<span class="required-mark text-red-500" style="display:none">*</span>'}
+            </label>
+            <input id="dyn_${f.field}" name="${f.field}" type="${isNumber ? 'tel' : 'text'}"
+                class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
+                ${f.isRequired ? 'required' : ''}
+                ${isNumber ? 'inputmode="numeric" onkeypress="return /[0-9]/.test(event.key)" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"' : ''} />`;
+        document.getElementById('dynamicFieldsAnchor').before(wrapper);
+    }
+
+    // ---- Province dropdown ----
+    function buildProvinceList(filter = '') {
+        const ul = document.getElementById('provinceList');
+        ul.innerHTML = '';
+        const filtered = PROVINCES.filter(p =>
+            (p.name || '').toLowerCase().includes(filter.toLowerCase())
+        );
+        filtered.forEach(p => {
+            const li = document.createElement('li');
+            li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
+            li.textContent = p.name;
+            li.onclick = () => selectProvince(p.name, p.areaCode);
+            ul.appendChild(li);
+        });
+        if (!filtered.length) {
+            const li = document.createElement('li');
+            li.className = 'px-4 py-3 text-gray-400 text-sm text-center';
+            li.textContent = document.getElementById('i18n-not-found').textContent;
+            ul.appendChild(li);
+        }
+    }
+
+    function getProvincePlaceholder() {
+        return document.getElementById('i18n-select-province').textContent;
+    }
+
+    function selectProvince(name, areaCode) {
+        document.getElementById('province').value = areaCode;
+        const btn = document.getElementById('provinceBtnText');
+        btn.textContent = name;
+        btn.classList.remove('text-gray-400');
+        btn.classList.add('text-gray-800');
+        closeProvinceDropdown();
+        resetDistrict();
+        fetchDistricts(areaCode);
+    }
+
+    // ---- District helpers ----
+    function fetchDistricts(parentCode) {
+        const districtBtn = document.getElementById('districtBtn');
+        const districtBtnText = document.getElementById('districtBtnText');
+        districtBtn.disabled = true;
+        districtBtnText.textContent = 'Đang tải...';
+        fetch(`/api/districts?parentCode=${encodeURIComponent(parentCode)}`)
+            .then(r => r.json())
+            .then(data => {
+                DISTRICTS = data;
+                districtBtn.disabled = false;
+                districtBtn.classList.remove('bg-gray-100');
+                districtBtn.classList.add('bg-white');
+                districtBtnText.textContent = document.getElementById('i18n-select-district').textContent;
+                buildDistrictList();
+            })
+            .catch(() => {
+                DISTRICTS = [];
+                districtBtnText.textContent = document.getElementById('i18n-select-district').textContent;
+            });
+    }
+
+    function resetDistrict() {
+        DISTRICTS = [];
+        document.getElementById('district').value = '';
+        const btn = document.getElementById('districtBtn');
+        btn.disabled = true;
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-gray-100');
+        const btnText = document.getElementById('districtBtnText');
+        btnText.textContent = document.getElementById('i18n-select-district').textContent;
+        btnText.classList.add('text-gray-400');
+        btnText.classList.remove('text-gray-800');
+        closeDistrictDropdown();
+        resetWard();
+    }
+
+    function buildDistrictList(filter = '') {
+        const ul = document.getElementById('districtList');
+        ul.innerHTML = '';
+        const filtered = DISTRICTS.filter(d =>
+            (d.name || '').toLowerCase().includes(filter.toLowerCase())
+        );
+        filtered.forEach(d => {
+            const li = document.createElement('li');
+            li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
+            li.textContent = d.name;
+            li.onclick = () => selectDistrict(d.name, d.areaCode);
+            ul.appendChild(li);
+        });
+        if (!filtered.length) {
+            const li = document.createElement('li');
+            li.className = 'px-4 py-3 text-gray-400 text-sm text-center';
+            li.textContent = document.getElementById('i18n-not-found').textContent;
+            ul.appendChild(li);
+        }
+    }
+
+    function selectDistrict(name, areaCode) {
+        document.getElementById('district').value = areaCode;
+        const btnText = document.getElementById('districtBtnText');
+        btnText.textContent = name;
+        btnText.classList.remove('text-gray-400');
+        btnText.classList.add('text-gray-800');
+        closeDistrictDropdown();
+        resetWard();
+        fetchWards(areaCode);
+    }
+
+    // ---- Ward helpers ----
+    function fetchWards(parentCode) {
+        const wardBtn = document.getElementById('wardBtn');
+        const wardBtnText = document.getElementById('wardBtnText');
+        wardBtn.disabled = true;
+        wardBtnText.textContent = 'Đang tải...';
+        fetch(`/api/wards?parentCode=${encodeURIComponent(parentCode)}`)
+            .then(r => r.json())
+            .then(data => {
+                WARDS = data;
+                wardBtn.disabled = false;
+                wardBtn.classList.remove('bg-gray-100');
+                wardBtn.classList.add('bg-white');
+                wardBtnText.textContent = document.getElementById('i18n-select-ward').textContent;
+                buildWardList();
+            })
+            .catch(() => {
+                WARDS = [];
+                wardBtnText.textContent = document.getElementById('i18n-select-ward').textContent;
+            });
+    }
+
+    function resetWard() {
+        WARDS = [];
+        document.getElementById('precinct').value = '';
+        const btn = document.getElementById('wardBtn');
+        btn.disabled = true;
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-gray-100');
+        const btnText = document.getElementById('wardBtnText');
+        btnText.textContent = document.getElementById('i18n-select-ward').textContent;
+        btnText.classList.add('text-gray-400');
+        btnText.classList.remove('text-gray-800');
+        closeWardDropdown();
+    }
+
+    function buildWardList(filter = '') {
+        const ul = document.getElementById('wardList');
+        ul.innerHTML = '';
+        const filtered = WARDS.filter(w =>
+            (w.name || '').toLowerCase().includes(filter.toLowerCase())
+        );
+        filtered.forEach(w => {
+            const li = document.createElement('li');
+            li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
+            li.textContent = w.name;
+            li.onclick = () => selectWard(w.name, w.areaCode);
+            ul.appendChild(li);
+        });
+        if (!filtered.length) {
+            const li = document.createElement('li');
+            li.className = 'px-4 py-3 text-gray-400 text-sm text-center';
+            li.textContent = document.getElementById('i18n-not-found').textContent;
+            ul.appendChild(li);
+        }
+    }
+
+    function selectWard(name, areaCode) {
+        document.getElementById('precinct').value = areaCode;
+        const btnText = document.getElementById('wardBtnText');
+        btnText.textContent = name;
+        btnText.classList.remove('text-gray-400');
+        btnText.classList.add('text-gray-800');
+        closeWardDropdown();
+    }
+
+    function closeWardDropdown() {
+        document.getElementById('wardDropdown').classList.add('hidden');
+        document.getElementById('wardSearch').value = '';
+        buildWardList();
+    }
+
+    function closeDistrictDropdown() {
+        document.getElementById('districtDropdown').classList.add('hidden');
+        document.getElementById('districtSearch').value = '';
+        buildDistrictList();
+    }
+
+    function closeProvinceDropdown() {
+        document.getElementById('provinceDropdown').classList.add('hidden');
+        document.getElementById('provinceSearch').value = '';
+        buildProvinceList();
+    }
+
+    document.getElementById('provinceBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dd = document.getElementById('provinceDropdown');
+        dd.classList.toggle('hidden');
+        if (!dd.classList.contains('hidden')) {
+            document.getElementById('provinceSearch').focus();
+        }
+    });
+
+    document.getElementById('provinceSearch').addEventListener('input', (e) => {
+        buildProvinceList(e.target.value);
+    });
+
+    document.getElementById('districtBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (document.getElementById('districtBtn').disabled) return;
+        const dd = document.getElementById('districtDropdown');
+        dd.classList.toggle('hidden');
+        if (!dd.classList.contains('hidden')) {
+            document.getElementById('districtSearch').focus();
+        }
+    });
+
+    document.getElementById('districtSearch').addEventListener('input', (e) => {
+        buildDistrictList(e.target.value);
+    });
+
+    document.getElementById('wardBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (document.getElementById('wardBtn').disabled) return;
+        const dd = document.getElementById('wardDropdown');
+        dd.classList.toggle('hidden');
+        if (!dd.classList.contains('hidden')) {
+            document.getElementById('wardSearch').focus();
+        }
+    });
+
+    document.getElementById('wardSearch').addEventListener('input', (e) => {
+        buildWardList(e.target.value);
+    });
+
+    document.addEventListener('click', (e) => {
+        const provinceWrapper = document.getElementById('provinceBtn').closest('.relative');
+        if (!provinceWrapper.contains(e.target)) closeProvinceDropdown();
+        const districtWrapper = document.getElementById('districtBtn').closest('.relative');
+        if (!districtWrapper.contains(e.target)) closeDistrictDropdown();
+        const wardWrapper = document.getElementById('wardBtn').closest('.relative');
+        if (!wardWrapper.contains(e.target)) closeWardDropdown();
+    });
+
+    // Khi ngôn ngữ thay đổi, cập nhật province/district placeholder nếu chưa chọn
+    document.addEventListener('languageChanged', () => {
+        const provinceValue = document.getElementById('province').value;
+        if (!provinceValue) {
+            document.getElementById('provinceBtnText').textContent = getProvincePlaceholder();
+        }
+        const districtValue = document.getElementById('district').value;
+        if (!districtValue) {
+            document.getElementById('districtBtnText').textContent = document.getElementById('i18n-select-district').textContent;
+        }
+        const wardValue = document.getElementById('precinct').value;
+        if (!wardValue) {
+            document.getElementById('wardBtnText').textContent = document.getElementById('i18n-select-ward').textContent;
+        }
+        buildProvinceList(document.getElementById('provinceSearch').value);
+        buildDistrictList(document.getElementById('districtSearch').value);
+        buildWardList(document.getElementById('wardSearch').value);
+        configureForm();
+    });
+
+    // ---- Form submit ----
+    document.getElementById('luckyDrawForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const phone    = document.getElementById('phone').value.trim();
+        const name     = document.getElementById('name').value.trim();
+        const province = document.getElementById('province').value;
+        const district = document.getElementById('district').value;
+        const precinct = document.getElementById('precinct').value;
+        const code     = document.getElementById('code').value.trim();
+        const emoney   = document.getElementById('emoney').value;
+        const storeName = document.getElementById('storeName').value.trim();
+
+        if (!province && FIELD_CONFIG_MAP['province']?.isRequired !== 0) {
+            alert(document.getElementById('i18n-province-required').textContent);
+            return;
+        }
+
+        if (!district && FIELD_CONFIG_MAP['district']?.isRequired !== 0) {
+            alert(document.getElementById('i18n-district-required').textContent);
+            return;
+        }
+
+        if (!precinct && FIELD_CONFIG_MAP['precinct']?.isRequired !== 0) {
+            alert(document.getElementById('i18n-ward-required').textContent);
+            return;
+        }
+
+        // Collect non-default (isDefault=0) field values
+        const extraFields = FIELD_CONFIG.filter(f => (f.isDefault === 0 || f.isDefault == null) && f.isShow);
+        const extraData = extraFields.length > 0
+            ? extraFields.map(f => ({ field: f.field, value: (document.getElementById(`dyn_${f.field}`)?.value || '').trim() }))
+            : undefined;
+
+        setLoading(true);
+
+        try {
+            const token = await new Promise((resolve, reject) => {
+                grecaptcha.ready(() => {
+                    grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'lucky_draw' })
+                        .then(resolve).catch(reject);
+                });
+            });
+
+            const res = await fetch('/lucky-draw/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, name, province, district, precinct, code, emoney, storeName, recaptcha: token, ...(extraData !== undefined ? { extraData } : {}) }),
+            });
+
+            const data = await res.json();
+            if (!data.isError && data.code === 'SQ103') {
+                openOtpModal(phone);
+            } else {
+                showModal(data);
+            }
+        } catch (err) {
+            showModal({ statusCode: -1, message: document.getElementById('i18n-connection-error').textContent, data: null, isError: true });
+        } finally {
+            setLoading(false);
+        }
+    });
+
+    function setLoading(on) {
+        const btn = document.getElementById('submitBtn');
+        const txt = document.getElementById('submitBtnText');
+        const spin = document.getElementById('submitSpinner');
+        btn.disabled = on;
+        txt.textContent = on
+            ? document.getElementById('i18n-processing').textContent
+            : document.getElementById('i18n-submit-btn').textContent;
+        spin.classList.toggle('hidden', !on);
+    }
+
+    // ---- Modal ----
+    function resetForm() {
+        document.getElementById('luckyDrawForm').reset();
+        document.getElementById('province').value = '';
+        const provBtnText = document.getElementById('provinceBtnText');
+        provBtnText.textContent = getProvincePlaceholder();
+        provBtnText.classList.add('text-gray-400');
+        provBtnText.classList.remove('text-gray-800');
+        resetDistrict();
+    }
+
+    function showModal(data) {
+        document.getElementById('modalWin').classList.add('hidden');
+        document.getElementById('modalLose').classList.add('hidden');
+        document.getElementById('modalError').classList.add('hidden');
+
+        const msg = getCodeMessage(data.code) || data.message;
+
+        if (data.isError) {
+            document.getElementById('errorMessage').textContent = msg || 'Đã có lỗi xảy ra.';
+            document.getElementById('modalError').classList.remove('hidden');
+        } else if (data.data && data.data.prizeName) {
+            resetForm();
+            document.getElementById('winMessage').textContent = msg;
+            document.getElementById('prizeName').textContent = data.data.prizeName;
+            const imgWrap = document.getElementById('prizeImageWrapper');
+            const img = document.getElementById('prizeImage');
+            if (data.data.prizeImage) {
+                img.src = data.data.prizeImage;
+                imgWrap.classList.remove('hidden');
+            } else {
+                imgWrap.classList.add('hidden');
+            }
+            document.getElementById('modalWin').classList.remove('hidden');
+        } else {
+            resetForm();
+            document.getElementById('loseMessage').textContent = msg || 'Cảm ơn bạn đã tham gia!';
+            document.getElementById('modalLose').classList.remove('hidden');
+        }
+
+        document.getElementById('resultModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('resultModal').classList.add('hidden');
+    }
+
+    document.getElementById('resultModal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('resultModal')) closeModal();
+    });
+
+    // ---- Modal OTP ----
+    let otpPhone = '';
+    let otpExpiresAt = 0;
+    let otpSessionDeadline = 0;
+    let otpResendAvailableAt = 0;
+    let otpTickInterval = null;
+
+    function formatMMSS(ms) {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function openOtpModal(phone) {
+        otpPhone = phone;
+        const now = Date.now();
+        otpExpiresAt = now + 120000;
+        otpSessionDeadline = now + 5 * 60000;
+        otpResendAvailableAt = now + 60000;
+        document.getElementById('otpPhoneDisplay').textContent = phone;
+        document.getElementById('otpInput').value = '';
+        document.getElementById('otpErrorText').classList.add('hidden');
+        document.getElementById('otpConfirmBtn').disabled = false;
+        document.getElementById('otpModal').classList.remove('hidden');
+        startOtpTicker();
+    }
+
+    function closeOtpModal() {
+        document.getElementById('otpModal').classList.add('hidden');
+        if (otpTickInterval) clearInterval(otpTickInterval);
+        otpTickInterval = null;
+    }
+
+    function startOtpTicker() {
+        if (otpTickInterval) clearInterval(otpTickInterval);
+        tickOtp();
+        otpTickInterval = setInterval(tickOtp, 1000);
+    }
+
+    function tickOtp() {
+        const now = Date.now();
+
+        if (now >= otpSessionDeadline) {
+            closeOtpModal();
+            showModal({ code: 'SQ009', isError: true, data: null });
+            return;
+        }
+
+        const otpConfirmBtn = document.getElementById('otpConfirmBtn');
+        const otpRemain = otpExpiresAt - now;
+        if (otpRemain > 0) {
+            const tpl = document.getElementById('i18n-otp-expired-countdown').textContent;
+            document.getElementById('otpCountdownText').textContent = tpl.replace('{time}', formatMMSS(otpRemain));
+            otpConfirmBtn.disabled = false;
+        } else {
+            document.getElementById('otpCountdownText').textContent = document.getElementById('i18n-otp-expired').textContent;
+            otpConfirmBtn.disabled = true;
+        }
+
+        const resendBtn = document.getElementById('otpResendBtn');
+        const resendRemain = otpResendAvailableAt - now;
+        if (resendRemain > 0) {
+            resendBtn.disabled = true;
+            const tpl = document.getElementById('i18n-otp-resend-countdown').textContent;
+            document.getElementById('otpResendBtnText').textContent = tpl.replace('{seconds}', Math.ceil(resendRemain / 1000));
+        } else {
+            resendBtn.disabled = false;
+            document.getElementById('otpResendBtnText').textContent = document.getElementById('i18n-otp-resend-btn').textContent;
+        }
+    }
+
+    document.getElementById('otpConfirmBtn').addEventListener('click', async () => {
+        const otp = document.getElementById('otpInput').value.trim();
+        if (!otp) return;
+
+        const btn = document.getElementById('otpConfirmBtn');
+        const spin = document.getElementById('otpConfirmSpinner');
+        btn.disabled = true;
+        spin.classList.remove('hidden');
+        document.getElementById('otpErrorText').classList.add('hidden');
+
+        try {
+            const res = await fetch('/lucky-draw/confirm-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: otpPhone, otp }),
+            });
+            const data = await res.json();
+
+            if (!data.isError && (data.code === 'SQ101' || data.code === 'SQ102')) {
+                closeOtpModal();
+                showModal(data);
+            } else if (data.code === 'SQ009' || data.code === 'SQ007') {
+                closeOtpModal();
+                showModal({ ...data, isError: true });
+            } else {
+                const msg = getCodeMessage(data.code) || data.message;
+                document.getElementById('otpErrorText').textContent = msg || '';
+                document.getElementById('otpErrorText').classList.remove('hidden');
+                document.getElementById('otpInput').value = '';
+            }
+        } catch (err) {
+            document.getElementById('otpErrorText').textContent = document.getElementById('i18n-connection-error').textContent;
+            document.getElementById('otpErrorText').classList.remove('hidden');
+        } finally {
+            spin.classList.add('hidden');
+            btn.disabled = Date.now() >= otpExpiresAt;
+        }
+    });
+
+    document.getElementById('otpResendBtn').addEventListener('click', async () => {
+        if (Date.now() < otpResendAvailableAt) return;
+
+        const btn = document.getElementById('otpResendBtn');
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/lucky-draw/resend-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: otpPhone }),
+            });
+            const data = await res.json();
+
+            if (!data.isError && data.code === 'SQ103') {
+                otpExpiresAt = Date.now() + 120000;
+                otpResendAvailableAt = Date.now() + 60000;
+                document.getElementById('otpInput').value = '';
+                document.getElementById('otpErrorText').classList.add('hidden');
+            } else if (data.code === 'SQ009') {
+                closeOtpModal();
+                showModal({ ...data, isError: true });
+            } else {
+                const msg = getCodeMessage(data.code) || data.message;
+                document.getElementById('otpErrorText').textContent = msg || '';
+                document.getElementById('otpErrorText').classList.remove('hidden');
+            }
+        } catch (err) {
+            document.getElementById('otpErrorText').textContent = document.getElementById('i18n-connection-error').textContent;
+            document.getElementById('otpErrorText').classList.remove('hidden');
+        }
+    });
+
+    document.getElementById('otpBackBtn').addEventListener('click', () => {
+        closeOtpModal();
+    });
+
+    // Init
+    buildProvinceList();
+    configureForm();
+
+    // Khởi tạo province placeholder từ i18n (sau khi mainTranslation đã chạy)
+    document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('provinceBtnText');
+        if (btn && !document.getElementById('province').value) {
+            btn.textContent = getProvincePlaceholder();
+        }
+    });
+</script>
+
+<script>
+    window.addEventListener('load', function () {
+        const el = document.getElementById('luckyDrawAppQrCode');
+        if (!el || typeof QRCode === 'undefined') return;
+        new QRCode(el, {
+            text: '<%- appUrl %>/download',
+            width: 88,
+            height: 88,
+            colorDark: '#003721',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M,
+        });
+    });
+</script>

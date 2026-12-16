@@ -1,0 +1,375 @@
+<section class="relative w-full pt-[80px]">
+    <div class="flex justify-center items-center w-full">
+        <img src="/assets/images/banner.png" alt="Banner Image" class="max-w-full w-auto h-auto">
+    </div>
+</section>
+<main class="w-full py-12 mb-10">
+    <section class="mb-12 px-4 sm:px-8 md:px-16 lg:px-40">
+        <div class="flex flex-col md:flex-row items-center md:space-x-6">
+            <div class="md:w-1/2">
+                <h2 class="text-green-700 text-3xl font-bold mb-4" t="pvcfc-title">
+                    Công ty Cổ phần Phân bón Dầu Khí Cà Mau (PVCFV)
+                </h2>
+                <p class="text-gray-700 mb-4" t="pvcfc-description">
+                    Công ty Cổ phần Phân bón và Hóa chất Dầu khí (PVCFC) là đơn vị hàng đầu tại Việt Nam trong lĩnh vực
+                    sản xuất và cung ứng phân bón chất lượng cao, nổi bật với các sản phẩm NPK và Urea...
+                </p>
+                <button
+                    class="bg-white border border-green-700 text-green-700 px-4 rounded-[10px] active:bg-green-700 active:text-white touch-action-manipulation transition md:hover:bg-green-700 md:hover:text-white"
+                    t="view-details">
+                    Xem chi tiết
+                </button>
+            </div>
+            <div class="md:w-1/2 flex justify-center mt-6 md:mt-0">
+                <img alt="Company Logo" class="h-72 w-auto" src="/assets/images/logo_DCM_body.png" />
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-12 px-4 sm:px-8 md:px-16 lg:px-48">
+        <div class="flex flex-col md:flex-row items-center md:space-x-6">
+            <div class="md:w-1/2 flex flex-col items-center">
+                <h2 class="text-green-700 text-3xl font-bold mb-4">
+                    NPP Chhun Sok An
+                </h2>
+                <img alt="Company Logo" class="h-48 w-auto" src="/assets/images/logo_csa_body.png" />
+            </div>
+            <div class="md:w-1/2 mt-6 md:mt-0">
+                <h2 class="text-green-700 text-3xl font-bold mb-4" t="chhun-sok-an-title">
+                    Công ty Chhun Sok An Co.,Ltd
+                </h2>
+                <p class="text-gray-700 mb-4" t="chhun-sok-an-description">
+                    Công ty Chhun Sok An Co., Ltd tự hào là nhà phân phối chính thức các sản phẩm phân bón cao cấp từ
+                    PVCFC tại Campuchia...
+                </p>
+                <button
+                    class="bg-white border border-green-700 text-green-700 px-4 rounded-[10px] active:bg-green-700 active:text-white touch-action-manipulation transition md:hover:bg-green-700 md:hover:text-white"
+                    t="view-details">
+                    Xem chi tiết
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-green-50 py-12">
+        <h2 class="text-green-700 text-2xl font-bold text-center mb-8" t="customer-reviews">
+            ĐÁNH GIÁ CỦA KHÁCH HÀNG
+        </h2>
+        <div class="relative px-4 sm:px-8 md:px-16 lg:px-40">
+            <div class="flex overflow-hidden [scroll-behavior:smooth] gap-1" id="carousel-slides">
+                <!-- Các slide sẽ được tạo động bằng JavaScript -->
+            </div>
+            <div class="flex justify-center mt-4" id="carousel-dots">
+                <!-- Dots sẽ được tạo động bằng JavaScript -->
+            </div>
+            <button
+                class="absolute left-0 md:left-8 lg:left-[150px] top-1/2 transform -translate-y-1/2 bg-transparent border-2 border-green-700 text-green-700 w-10 h-10 rounded-full flex items-center justify-center hover:bg-green-700 hover:text-white transition"
+                onclick="prevSlide()">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button
+                class="absolute right-0 md:right-8 lg:right-[136px] top-1/2 transform -translate-y-1/2 bg-transparent border-2 border-green-700 text-green-700 w-10 h-10 rounded-full flex items-center justify-center hover:bg-green-700 hover:text-white transition"
+                onclick="nextSlide()">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </section>
+</main>
+
+<script>
+    const reviews = {
+        vi: [
+            {
+                name: "Hob Dum",
+                review: "Hài lòng với NPK PVCFC. Chất lượng phù hợp với giá thành.",
+                rating: 5,
+                image: "/assets/images/user_1.jpg"
+            },
+            {
+                name: "Uy Khon",
+                review: "Phân bón giàu dinh dưỡng. Sử dụng một lần, cây phát triển nhanh, khỏe mạnh và đẹp.",
+                rating: 5,
+                image: "/assets/images/user_2.jpg"
+            },
+            {
+                name: "Sevun Try",
+                review: "Phân hỗn hợp, hiệu quả cao, lá lúa xanh mướt.",
+                rating: 5,
+                image: "/assets/images/user_3.jpg"
+            },
+            {
+                name: "Hob Dum",
+                review: "Hài lòng với NPK PVCFC. Chất lượng phù hợp với giá thành.",
+                rating: 5,
+                image: "/assets/images/user_1.jpg"
+            },
+            {
+                name: "Uy Khon",
+                review: "Phân bón giàu dinh dưỡng. Sử dụng một lần, cây phát triển nhanh, khỏe mạnh và đẹp.",
+                rating: 5,
+                image: "/assets/images/user_2.jpg"
+            },
+            {
+                name: "Sevun Try",
+                review: "Phân hỗn hợp, hiệu quả cao, lá lúa xanh mướt.",
+                rating: 5,
+                image: "/assets/images/user_3.jpg"
+            }
+        ],
+        en: [
+            {
+                name: "Hob Dum",
+                review: "Satisfied with PVCFC NPK. Quality matches the price.",
+                rating: 5,
+                image: "/assets/images/user_1.jpg"
+            },
+            {
+                name: "Uy Khon",
+                review: "Fertilizer is nutrient-rich. Used once, plants grow fast, healthy, and beautiful.",
+                rating: 5,
+                image: "/assets/images/user_2.jpg"
+            },
+            {
+                name: "Sevun Try",
+                review: "Mixed fertilizer, highly effective, rice leaves are vibrant green.",
+                rating: 5,
+                image: "/assets/images/user_3.jpg"
+            },
+            {
+                name: "Hob Dum",
+                review: "Satisfied with PVCFC NPK. Quality matches the price.",
+                rating: 5,
+                image: "/assets/images/user_1.jpg"
+            },
+            {
+                name: "Uy Khon",
+                review: "Fertilizer is nutrient-rich. Used once, plants grow fast, healthy, and beautiful.",
+                rating: 5,
+                image: "/assets/images/user_2.jpg"
+            },
+            {
+                name: "Sevun Try",
+                review: "Mixed fertilizer, highly effective, rice leaves are vibrant green.",
+                rating: 5,
+                image: "/assets/images/user_3.jpg"
+            }
+        ],
+        kh: [
+            {
+                name: "Hob Dum",
+                review: "ពេញចិត្តជាមួយ PVCFC NPK ។ គុណភាពសម្រាប់តម្លៃ",
+                rating: 5,
+                image: "/assets/images/user_1.jpg"
+            },
+            {
+                name: "Uy Khon",
+                review: "ជីមានជីវជាតិល្អ។ ប្រើ១ដើម ដើមដុះលឿន មានសុខភាពល្អ និងស្អាត។",
+                rating: 5,
+                image: "/assets/images/user_2.jpg"
+            },
+            {
+                name: "Sevun Try",
+                review: "ជីចម្រុះ ជីមានប្រសិទ្ធភាពខ្លាំង ស្លឹកស្រូវបៃតង",
+                rating: 5,
+                image: "/assets/images/user_3.jpg"
+            },
+            {
+                name: "Hob Dum",
+                review: "ពេញចិត្តជាមួយ PVCFC NPK ។ គុណភាពសម្រាប់តម្លៃ",
+                rating: 5,
+                image: "/assets/images/user_1.jpg"
+            },
+            {
+                name: "Uy Khon",
+                review: "ជីមានជីវជាតិល្អ។ ប្រើ១ដើម ដើមដុះលឿន មានសុខភាពល្អ និងស្អាត។",
+                rating: 5,
+                image: "/assets/images/user_2.jpg"
+            },
+            {
+                name: "Sevun Try",
+                review: "ជីចម្រុះ ជីមានប្រសិទ្ធភាពខ្លាំង ស្លឹកស្រូវបៃតង",
+                rating: 5,
+                image: "/assets/images/user_3.jpg"
+            }
+        ]
+    };
+
+    const slidesContainer = document.getElementById('carousel-slides');
+    const dotsContainer = document.getElementById('carousel-dots');
+    let currentSlide = 0;
+    const groupSize = 3;
+    let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
+    let lang = localStorage.getItem("selectedLanguage") || "kh";
+
+    let slides = document.querySelectorAll('.min-w-full');
+
+    function updateCarouselReviews(language) {
+        if (!reviews[language]) {
+            console.error(`Ngôn ngữ ${language} không được hỗ trợ trong reviews.`);
+            lang = "kh";
+        } else {
+            lang = language;
+        }
+        slidesContainer.innerHTML = '';
+        reviews[lang].forEach((review) => {
+            const slide = `
+                <div class="min-w-full md:min-w-[33.33%] flex justify-center transition-transform duration-500 ease-in-out pt-[50px] relative">
+                    <div class="bg-white p-6 pt-[80px] rounded-lg shadow-md text-center w-full max-w-md relative">
+                        <img alt="Customer Image" class="absolute -top-[50px] left-1/2 transform -translate-x-1/2 rounded-full w-24 h-24 z-20 p-2" src="${review.image}" />
+                        <h3 t="review_name" class="text-lg font-bold text-green-700">${review.name}</h3>
+                        <div class="text-yellow-500 mb-4 flex justify-center">
+                            ${'<i class="fas fa-star"></i>'.repeat(review.rating)}
+                        </div>
+                        <p t="review_content" class="text-gray-700">${review.review}</p>
+                    </div>
+                </div>
+            `;
+            slidesContainer.innerHTML += slide;
+        });
+        slides = document.querySelectorAll('.min-w-full');
+        currentSlide = 0;
+        updateDots();
+        updateCarousel();
+    }
+
+    window.updateCarouselReviews = updateCarouselReviews;
+
+    updateCarouselReviews(lang);
+
+    function updateDots() {
+        const isMobile = window.innerWidth < 768;
+        const totalDots = isMobile ? reviews[lang].length : Math.ceil(reviews[lang].length / groupSize);
+        dotsContainer.innerHTML = '';
+        for (let i = 0; i < totalDots; i++) {
+            const dot = `<div class="w-2.5 h-2.5 bg-gray-300 rounded-full mx-1 cursor-pointer carousel-dot ${i === currentSlide ? 'bg-green-400' : ''}" onclick="moveToSlide(${i})"></div>`;
+            dotsContainer.innerHTML += dot;
+        }
+    }
+
+    function updateCarousel(translateX = null) {
+        const isMobile = window.innerWidth < 768;
+        const slideWidthPercentage = isMobile ? 100 : 33.33 * 3 * groupSize;
+        const offset = translateX !== null
+            ? translateX
+            : (isMobile ? currentSlide * slideWidthPercentage : currentSlide * groupSize * 3 * 33.33);
+
+        slides.forEach((slide) => {
+            slide.style.transition = translateX !== null ? 'none' : 'transform 0.5s ease-in-out';
+            slide.style.transform = `translateX(-${offset}%)`;
+        });
+
+        const dots = document.querySelectorAll('.carousel-dot');
+        dots.forEach((dot, index) => {
+            dot.classList.toggle('bg-green-400', index === currentSlide);
+            dot.classList.toggle('bg-gray-300', index !== currentSlide);
+        });
+    }
+
+    function moveToSlide(slideIndex) {
+        currentSlide = slideIndex;
+        updateCarousel();
+    }
+
+    function prevSlide() {
+        const isMobile = window.innerWidth < 768;
+        const totalGroups = isMobile ? reviews[lang].length : Math.ceil(reviews[lang].length / groupSize);
+        currentSlide = currentSlide === 0 ? totalGroups - 1 : currentSlide - 1;
+        updateCarousel();
+    }
+
+    function nextSlide() {
+        const isMobile = window.innerWidth < 768;
+        const totalGroups = isMobile ? reviews[lang].length : Math.ceil(reviews[lang].length / groupSize);
+        currentSlide = currentSlide === totalGroups - 1 ? 0 : currentSlide + 1;
+        updateCarousel();
+    }
+
+    slidesContainer.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        isDragging = true;
+    });
+
+    slidesContainer.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        currentX = e.touches[0].clientX;
+        const diffX = startX - currentX;
+        const isMobile = window.innerWidth < 768;
+        const slideWidthPercentage = isMobile ? 100 : 33.33 * groupSize;
+        const currentOffset = isMobile ? currentSlide * slideWidthPercentage : currentSlide * groupSize * 33.33;
+        const newOffset = currentOffset + (diffX / slidesContainer.offsetWidth) * 100;
+        updateCarousel(newOffset);
+    });
+
+    slidesContainer.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        const diffX = startX - currentX;
+        const isMobile = window.innerWidth < 768;
+        const threshold = isMobile ? 50 : 150;
+
+        if (Math.abs(diffX) > threshold) {
+            if (diffX > 0) nextSlide();
+            else prevSlide();
+        } else {
+            updateCarousel();
+        }
+    });
+
+    slidesContainer.addEventListener('mousedown', (e) => {
+        startX = e.clientX;
+        isDragging = true;
+    });
+
+    slidesContainer.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX;
+        const diffX = startX - currentX;
+        const isMobile = window.innerWidth < 768;
+        const slideWidthPercentage = isMobile ? 100 : 33.33 * groupSize;
+        const currentOffset = isMobile ? currentSlide * slideWidthPercentage : currentSlide * groupSize * 33.33;
+        const newOffset = currentOffset + (diffX / slidesContainer.offsetWidth) * 100;
+        updateCarousel(newOffset);
+    });
+
+    slidesContainer.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        const diffX = startX - currentX;
+        const threshold = 150;
+
+        if (Math.abs(diffX) > threshold) {
+            if (diffX > 0) nextSlide();
+            else prevSlide();
+        } else {
+            updateCarousel();
+        }
+    });
+
+    slidesContainer.addEventListener('mouseleave', () => {
+        if (isDragging) {
+            isDragging = false;
+            updateCarousel();
+        }
+    });
+
+    setInterval(() => {
+        nextSlide();
+    }, 10000);
+
+    dotsContainer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('carousel-dot')) {
+            const index = Array.from(dotsContainer.children).indexOf(e.target);
+            moveToSlide(index);
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        updateDots();
+        updateCarousel();
+    });
+
+    updateDots();
+    updateCarousel();
+</script>

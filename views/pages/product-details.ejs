@@ -1,0 +1,196 @@
+<div
+    class="bg-gradient-to-r from-[#007445] to-[#60BF0B] px-4 sm:px-8 md:px-10 pt-[93px] sm:pt-[80px] w-full flex flex-col sm:flex-row items-start sm:items-center min-h-[120px] sm:min-h-[120px] md:min-h-[160px]">
+    <div class="flex items-center text-sm sm:text-base">
+        <a t="home" class="text-white hover:text-gray-300 mr-2" href="/">Trang chủ</a>
+        <span class="text-white mr-2">></span>
+        <span t="product-details" class="text-white">
+            <%= title %>
+        </span>
+    </div>
+</div>
+<main class="container mx-auto px-4 sm:px-8 md:px-12 lg:px-16 py-6 mb-10">
+    <div class="bg-[#F5FFEB] rounded-lg shadow pb-6">
+        <div class="relative px-4 sm:px-6 pt-4 sm:pt-6">
+            <!-- <div
+                class="relative inline-block w-full max-w-[200px] sm:max-w-[300px] md:max-w-[200px] lg:max-w-[300px] mx-auto">
+                <div class="image-wrapper relative w-full">
+                    <img src="/assets/images/chinh_sach_bao_mat.png" alt="Chính sách bảo mật"
+                        class="w-full h-auto mb-4 -translate-x-2 sm:-translate-x-4 md:-translate-x-6 lg:-translate-x-8">
+                    <div
+                        class="absolute top-1/2 left-1/2 -translate-x-2/3 -translate-y-1/2 text-white text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl font-bold text-center drop-shadow-lg whitespace-nowrap px-0 sm:px-0 pt-1 sm:pt-2 mb-2">
+                        <span t="product-details-1">Chi tiết</span>
+                    </div>
+                </div>
+            </div> -->
+            <div
+                class="relative inline-block w-full max-w-[200px] sm:max-w-[300px] md:max-w-[200px] lg:max-w-[300px] mx-auto">
+                <div class="image-wrapper relative w-full">
+                    <img src="/assets/images/chinh_sach_bao_mat.png" alt="Chính sách bảo mật"
+                        class="w-full h-auto mb-4 -translate-x-6 sm:-translate-x-4 md:-translate-x-6 lg:-translate-x-8">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-2/3 -translate-y-1/2 text-white text-[12px] sm:text-xs md:text-sm lg:text-base font-bold text-center drop-shadow-lg whitespace-nowrap px-0 sm:px-2 pt-2 sm:pt-2"
+                        t="product-details-1">
+                        THÔNG TIN LIÊN HỆ
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 px-4 sm:px-6">
+            <!-- Phần hình ảnh (chiếm 5/12 cột) -->
+            <div class="md:col-span-5 flex flex-col items-center">
+                <div class="relative p-4 sm:p-6">
+                    <div
+                        class="absolute top-0 right-0 w-0 h-0 border-t-[16px] sm:border-t-[20px] border-l-[16px] sm:border-l-[20px] border-transparent border-t-green-700">
+                    </div>
+                    <div class="relative flex justify-center">
+                        <img id="mainImage" alt="<%= product.name %>" class="mx-auto w-32 sm:w-40 md:w-48 lg:w-56"
+                            src="<%= product.image %>" />
+                        <img src="/assets/images/do_bong_chi_tiet.png" alt="icon đổ bóng"
+                            class="absolute bottom-[-16px] sm:bottom-[-20px] z-0 w-32 sm:w-40 md:w-48 lg:w-56" />
+                    </div>
+                </div>
+
+                <div class="flex space-x-2 sm:space-x-4 mt-4">
+                    <% product.thumbnails.forEach((thumbnail, index)=> { %>
+                        <img alt="Product Thumbnail <%= index %>"
+                            class="w-12 sm:w-16 h-auto cursor-pointer border-2 border-transparent hover:border-green-700"
+                            onclick="changeImage('<%= thumbnail %>')" src="<%= thumbnail %>" />
+                        <% }) %>
+                </div>
+            </div>
+
+            <!-- Phần text (chiếm 7/12 cột) -->
+            <div class="md:col-span-7 pr-0 md:pr-10 lg:pr-40">
+                <h2 class="text-green-700 text-lg sm:text-xl font-bold mb-2">
+                    <%= product.name %>
+                </h2>
+                <ul class="list-decimal list-inside text-green-700 space-y-1 text-sm sm:text-base">
+                    <% product.features.forEach(feature=> { %>
+                        <li>
+                            <%= feature %>
+                        </li>
+                        <% }) %>
+                </ul>
+                <div class="bg-green-100 p-3 sm:p-4 border-t-2 border-green-700 mt-4 sm:mt-6">
+                    <% product.nutrients.forEach((nutrient, index)=> { %>
+                        <div class="flex justify-between text-sm sm:text-base">
+                            <span>
+                                <%= nutrient.name %>
+                            </span>
+                            <span>
+                                <%= nutrient.value %>
+                            </span>
+                        </div>
+                        <% if (index < product.nutrients.length - 1) { %>
+                            <div class="mt-2"></div>
+                            <% } %>
+                                <% }) %>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4 sm:mt-6 bg-[#F5FFEB] p-3 sm:p-4 rounded-md">
+        <div class="max-w-full mx-auto p-3 sm:p-4">
+            <div class="flex flex-row items-center border-b border-green-500 pb-2">
+                <div class="flex items-center relative">
+                    <span t="features-and-uses" id="tab1Btn"
+                        class="tablinks ml-1 px-2 sm:px-6 py-1 sm:py-2 text-green-700 font-semibold cursor-pointer active rounded-md"
+                        onclick="openTab(event, 'tab1')">Đặc tính công dụng</span>
+                    <div id="triangle1"
+                        class="triangle absolute top-0 left-0 w-0 h-0 border-t-[12px] sm:border-t-[20px] border-r-[12px] sm:border-r-[20px] border-transparent border-t-green-700">
+                    </div>
+                </div>
+                <div class="flex items-center relative ml-2 sm:ml-4 md:ml-8">
+                    <span t="usage-instructions" id="tab2Btn"
+                        class="tablinks px-2 sm:px-6 py-1 sm:py-2 text-gray-400 font-semibold cursor-pointer rounded-md"
+                        onclick="openTab(event, 'tab2')">Hướng dẫn sử dụng</span>
+                    <div id="triangle2"
+                        class="triangle absolute top-0 left-0 w-0 h-0 border-t-[12px] sm:border-t-[20px] border-r-[12px] sm:border-r-[20px] border-transparent border-t-green-700 hidden">
+                    </div>
+                </div>
+            </div>
+            <div id="tab1" class="tabcontent mt-4 text-gray-800 text-sm sm:text-base">
+                <ul>
+                    <% product.features.forEach((feature, index)=> { %>
+                        <li>
+                            <%= index + 1 %>. <%= feature %>
+                        </li>
+                        <% }) %>
+                </ul>
+            </div>
+            <div id="tab2" class="tabcontent mt-4 text-gray-800 text-sm sm:text-base hidden">
+                <ul>
+                    <% product.usageInstructions.forEach((instruction, index)=> { %>
+                        <li>
+                             <%= instruction %>
+                        </li>
+                        <% }) %>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+<style>
+    .tablinks.active {
+        color: #007445;
+        font-weight: 600;
+        background-color: #E7FFDC;
+        /* Thêm nền cho tab đang được chọn */
+    }
+
+    .tablinks:not(.active) {
+        color: #9CA3AF;
+        background-color: transparent;
+        /* Đảm bảo tab không được chọn không có nền */
+    }
+
+    .tablinks {
+        transition: all 0.3s ease;
+        /* Thêm transition cho hiệu ứng mượt mà */
+    }
+
+    .triangle {
+        transition: all 0.3s ease;
+    }
+</style>
+<script>
+    // Hàm thay đổi ảnh chính khi nhấn vào thumbnail
+    function changeImage(imageSrc) {
+        const mainImage = document.getElementById("mainImage");
+        if (mainImage) {
+            mainImage.src = imageSrc;
+        }
+    }
+
+    // Hàm mở tab
+    function openTab(evt, tabName) {
+        // Ẩn tất cả nội dung tab
+        const tabcontent = document.getElementsByClassName("tabcontent");
+        for (let i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.add("hidden");
+        }
+
+        // Xóa class active và ẩn tam giác của tất cả tablinks
+        const tablinks = document.getElementsByClassName("tablinks");
+        const triangles = document.getElementsByClassName("triangle");
+        for (let i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+            triangles[i].classList.add("hidden");
+        }
+
+        // Hiển thị nội dung tab được chọn
+        document.getElementById(tabName).classList.remove("hidden");
+
+        // Thêm class active và hiển thị tam giác cho tab được chọn
+        evt.currentTarget.classList.add("active");
+        if (tabName === "tab1") {
+            document.getElementById("triangle1").classList.remove("hidden");
+        } else if (tabName === "tab2") {
+            document.getElementById("triangle2").classList.remove("hidden");
+        }
+    }
+
+    // Mở tab mặc định khi trang tải
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("tab1Btn").click();
+    });
+</script>

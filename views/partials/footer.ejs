@@ -1,0 +1,307 @@
+<!-- Footer content (giữ nguyên) -->
+<footer class="relative bg-gradient-to-t from-[#CBF692] to-white text-gray-800 text-sm z-2 pb-[100px] md:pb-[250px]">
+    <div class="container mx-auto px-6 md:px-8">
+        <!-- Row chứa logo -->
+        <div class="flex justify-start gap-8 py-4">
+            <a class="navbar-brand flex items-start" href="#">
+                <img src="/assets/images/logo_dcm_ft.png" alt="logo_dcm_1" class="h-[80px]">
+            </a>
+            <% if (!isLuckyDrawPage) { %>
+            <a class="navbar-brand flex items-start" href="#">
+                <img src="/assets/images/logo_csa_ft.png" alt="logoCSA_1" class="h-[80px]">
+            </a>
+            <% } %>
+        </div>
+
+        <!-- Row chứa thông tin -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 py-2">
+            <!-- Trụ sở chính -->
+            <div class="py-4">
+                <h5 t="headquarters" class="font-bold text-[#003721] text-lg">TRỤ SỞ CHÍNH</h5>
+                <p class="text-[#003721] py-1 flex items-center">
+                    <img src="/assets/images/icon_home.png" class="w-5 h-5 mr-2" />
+                    <span t="address-hq">Lô D Khu Công Nghiệp Khí - Điện - Đạm, Phường 1, TP. Cà Mau, tỉnh Cà Mau,
+                        Việt Nam</span>
+                </p>
+                <p class="text-[#003721] py-4 flex items-center">
+                    <img src="/assets/images/icon_phone_ft.png" class="w-5 h-5 mr-2" />
+                    Tel: 0290.3819000 Fax: 0290.3590501
+                </p>
+                <p class="text-[#003721] flex items-center">
+                    <img src="/assets/images/icon_mail.png" class="w-5 h-5 mr-2" />
+                    info@pvcfc.com.vn
+                </p>
+
+                <h6 t="hcm-office" class="text-[#003721] font-bold mt-4 px-6">VĂN PHÒNG HỒ CHÍ MINH</h6>
+                <p class="text-[#003721] py-4 flex items-center">
+                    <img src="/assets/images/icon_home.png" class="w-5 h-5 mr-2" />
+                    <span t="hcm-address">173-179 Đường Trương Văn Bang, P. Thạnh Mỹ Lợi, TP. Thủ Đức, TP. Hồ Chí
+                        Minh</span>
+                </p>
+                <p class="text-[#003721] flex items-center">
+                    <img src="/assets/images/icon_phone_ft.png" class="w-5 h-5 mr-2" />
+                    Tel: +855 71 3664 668
+                </p>
+
+                <h6 t="report-info" class="text-[#003721] font-bold mt-4 px-6">TIẾP NHẬN THÔNG TIN CẢNH BÁO SAI PHẠM
+                </h6>
+                <p class="text-[#003721] py-2 flex items-center">
+                    <img src="/assets/images/icon_phone_ft.png" class="w-5 h-5 mr-2" />
+                    Tel: 0798 041 041
+                </p>
+                <p class="text-[#003721] py-2 flex items-center">
+                    <img src="/assets/images/icon_mail.png" class="w-5 h-5 mr-2" />
+                    tiepnhanthongtin@pvcfc.com.vn
+                </p>
+            </div>
+
+            <!-- GIỚI THIỆU VỀ PVCFC -->
+            <div class="py-4 md:px-10">
+                <h5 class="font-bold text-[#003721] text-lg">Chhun Sok An</h5>
+                <p class="text-[#003721] py-1 flex items-center">
+                    <img src="/assets/images/icon_home.png" class="w-5 h-5 mr-2" />
+                    <span t="address-cam">No. 1013, St. 21, Sangkat Takhmao, Takhmao City, Kandal, Cambodia</span>
+                </p>
+                <p class="text-[#003721] py-4 flex items-center">
+                    <img src="/assets/images/icon_phone_ft.png" class="w-5 h-5 mr-2" />
+                    Tel: +855 23 983 249; +855 24 985 143
+                </p>
+            </div>
+
+            <!-- Liên kết nhanh -->
+            <div class="py-4 md:px-10">
+                <h5 t="quick-links" class="font-bold text-[#003721] text-lg">LIÊN KẾT NHANH</h5>
+                <ul class="list-none">
+                    <li class="mt-2"><a t="products-title" href="/product" class="text-[#003721] no-underline">Sản
+                            phẩm</a></li>
+                    <li class="mt-2"><a t="contact-title" href="/contact" class="text-[#003721] no-underline">Liên
+                            hệ</a></li>
+                </ul>
+            </div>
+
+            <!-- Kết nối mạng xã hội -->
+            <div class="py-4">
+                <h5 t="connect-with-us" class="font-bold text-[#003721] text-lg">KẾT NỐI VỚI CHÚNG TÔI</h5>
+                <div class="flex gap-4 mt-2">
+                    <a href="#"><img class="w-7 h-7" src="/assets/images/icon_fb.png" alt="Facebook"></a>
+                    <a href="#"><img class="w-8 h-6" src="/assets/images/icon_youtube.png" alt="Youtube"></a>
+                    <a href="#"><img class="w-7 h-7" src="/assets/images/icon_instagram.png" alt="icon_instagram"></a>
+                    <a href="#"><img class="w-7 h-7" src="/assets/images/icon_phone_us.png" alt="Phone"></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tải ứng dụng -->
+        <div class="py-6 border-t border-[#007445] flex flex-col md:flex-row md:items-center gap-4">
+            <div>
+                <h5 t="download-app" class="font-bold text-[#003721] text-base mb-1">TẢI ỨNG DỤNG AGRI-ME</h5>
+                <p t="download-app-desc" class="text-[#003721] text-xs opacity-70">Quản lý phân bón thông minh trên điện thoại của bạn</p>
+            </div>
+
+            <!-- Desktop: QR code -->
+            <div class="hidden md:flex flex-col items-center gap-1">
+                <div id="appQrCode" class="bg-white p-2 rounded-lg shadow-sm inline-block"></div>
+                <p t="scan-qr-download" class="text-xs text-[#003721] opacity-70">Quét để tải app</p>
+            </div>
+
+            <!-- Mobile: nút smart link duy nhất -->
+            <div class="md:hidden">
+                <a href="/download"
+                    class="inline-flex items-center gap-3 bg-[#007445] text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow hover:bg-[#005c35] transition-colors">
+                    <i class="fas fa-mobile-alt text-base"></i>
+                    <span t="download-app-btn">Tải ứng dụng ngay</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="text-left py-6 border-t border-[#007445]">
+            <p t="copyright" class="text Instr-[#003721] mb-0">Copyright 2025. © All rights reserved</p>
+        </div>
+    </div>
+
+    <!-- Phần hình ảnh footer -->
+    <div class="absolute bottom-0 sm:bottom-[-2vh] md:bottom-[-5vh] left-0 w-full footer-image-container">
+        <img src="/assets/images/footer_img.png" class="w-full h-auto object-contain block footer-image"
+            alt="Footer image" />
+        <div class="absolute bottom-[-1vh] sm:bottom-[-2vh] md:bottom-[-6vh] left-0 w-full">
+            <img src="/assets/images/footer_img.png" class="w-full h-auto object-contain block footer-image"
+                alt="Footer image" />
+        </div>
+    </div>
+</footer>
+
+<!-- Floating buttons (gộp thành một nút toggle) -->
+<!-- <div class="fixed right-4 bottom-4 z-50">
+    <button id="toggleButtons"
+        class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center focus:outline-none">
+        <i class="fas fa-question text-[#007445] text-xl"></i> 
+    </button>
+
+    <div id="buttonItems" class="absolute bottom-16 right-0 flex flex-col items-end space-y-4 hidden">
+        <a id="scrollTopBtn" class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center hidden"
+            href="#">
+            <img width="28" height="28" src="/assets/images/icon_arrow.png" alt="icon_arrow" />
+        </a>
+        <a class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center" href="#">
+            <img width="28" height="28" src="/assets/images/icon_cart.png" alt="icon_cart" />
+        </a>
+        <a class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center"
+            href="https://api.whatsapp.com/send/?phone=%2B18772241042&text=Hi%2C+please+help+me+to+contact+and+find+all+contact+details+for%3A+Chhun+Sok+An+Co.%2C+Ltd.%0ANo.+1013%2C+St.+21%2C+Sangkat+Takhmao%2C+Takhmao+City%2C+Kandal%2C+Cambodia%0AInclude+as+much+contact+information+you+can%2C+like%3A+mobile%2C+tel%2C+email%2C+WhatsApp%2C+telegram%2C+Facebook%2C+Google+map+link%2C+Instagram%2C+etc%2C+etc.&type=phone_number&app_absent=0"
+            target="_blank">
+            <img width="28" height="28" src="/assets/images/icon_zalo.png" alt="Whatsapp" />
+        </a>
+        <a class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center relative group"
+            href="tel:+85512955272">
+            <img width="28" height="28" src="/assets/images/icon_phone.png" alt="phone" />
+            <span
+                class="absolute bottom-full right-12 px-3 py-1 bg-white text-gray-800 text-sm rounded-lg border border-[#007445] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                +855 12 955 272
+            </span>
+        </a>
+    </div>
+</div> -->
+
+
+<!-- Các nút con cố định -->
+<div id="buttonItems" class="fixed bottom-16 right-4 flex flex-col items-end space-y-4">
+    <a id="scrollTopBtn" class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center hidden" href="#">
+        <img width="28" height="28" src="/assets/images/icon_arrow.png" alt="icon_arrow" />
+    </a>
+    <a class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center" href="#">
+        <img width="28" height="28" src="/assets/images/icon_cart.png" alt="icon_cart" />
+    </a>
+    <a class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center"
+        href="https://api.whatsapp.com/send/?phone=%2B18772241042&text=Hi%2C+please+help+me+to+contact+and+find+all+contact+details+for%3A+Chhun+Sok+An+Co.%2C+Ltd.%0ANo.+1013%2C+St.+21%2C+Sangkat+Takhmao%2C+Takhmao+City%2C+Kandal%2C+Cambodia%0AInclude+as+much+contact+information+you+can%2C+like%3A+mobile%2C+tel%2C+email%2C+WhatsApp%2C+telegram%2C+Facebook%2C+Google+map+link%2C+Instagram%2C+etc%2C+etc.&type=phone_number&app_absent=0"
+        target="_blank">
+        <img width="28" height="28" src="/assets/images/icon_zalo.png" alt="Whatsapp" />
+    </a>
+    <a class="w-12 h-12 bg-[#F0FFE2] rounded-full flex items-center justify-center relative group"
+        href="tel:+85512955272">
+        <img width="28" height="28" src="/assets/images/icon_phone.png" alt="phone" />
+        <span
+            class="absolute bottom-full right-12 px-3 py-1 bg-white text-gray-800 text-sm rounded-lg border border-[#007445] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            +855 12 955 272
+        </span>
+    </a>
+</div>
+<!-- Script đã chỉnh sửa -->
+<script>
+    // Ẩn/hiện hình ảnh footer khi zoom
+    let defaultWidth;
+
+    function setDefaultWidth() {
+        // Lưu kích thước ban đầu khi trang tải ở mức zoom mặc định
+        defaultWidth = window.innerWidth;
+    }
+
+    function toggleFooterImages() {
+        const footerImages = document.querySelectorAll('.footer-image');
+        const currentWidth = window.innerWidth;
+
+        // Tính mức zoom dựa trên tỉ lệ giữa chiều rộng hiện tại và chiều rộng mặc định
+        const zoomLevel = currentWidth / defaultWidth;
+        const isDefaultZoom = zoomLevel >= 0.9 && zoomLevel <= 1.1; // Trong khoảng 90% - 110%
+
+        footerImages.forEach(img => {
+            img.style.display = isDefaultZoom ? 'block' : 'none';
+        });
+    }
+
+    // Gọi hàm để lưu kích thước mặc định khi trang tải
+    window.addEventListener('load', () => {
+        setDefaultWidth();
+        toggleFooterImages();
+    });
+
+    // Theo dõi thay đổi zoom hoặc resize
+    window.addEventListener('resize', toggleFooterImages);
+
+    let timeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(timeout);
+        timeout = setTimeout(toggleFooterImages, 100);
+    });
+
+    // Toggle các item con và thay đổi icon
+    const toggleButtons = document.getElementById('toggleButtons');
+    const buttonItems = document.getElementById('buttonItems');
+    const toggleIcon = toggleButtons ? toggleButtons.querySelector('i') : null;
+
+    if (toggleButtons && toggleIcon) {
+        toggleButtons.addEventListener('click', function (e) {
+            e.stopPropagation();
+            buttonItems.classList.toggle('hidden');
+            if (buttonItems.classList.contains('hidden')) {
+                toggleIcon.classList.remove('fa-times');
+                toggleIcon.classList.add('fa-question');
+            } else {
+                toggleIcon.classList.remove('fa-question');
+                toggleIcon.classList.add('fa-times');
+            }
+        });
+
+        // Đóng khi click bên ngoài
+        document.addEventListener('click', function (e) {
+            if (!toggleButtons.contains(e.target) && !buttonItems.contains(e.target)) {
+                buttonItems.classList.add('hidden');
+                toggleIcon.classList.remove('fa-times');
+                toggleIcon.classList.add('fa-question');
+            }
+        });
+    }
+
+    // Hiển thị nút scrollTopBtn khi cuộn đến gần cuối trang
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    window.addEventListener('scroll', function () {
+        const scrollPosition = window.scrollY + window.innerHeight; // Vị trí cuộn + chiều cao viewport
+        const documentHeight = document.documentElement.scrollHeight; // Chiều cao toàn bộ trang
+
+        // Hiển thị nút khi cách đáy trang 100px
+        if (scrollPosition >= documentHeight - 100) {
+            scrollTopBtn.classList.remove('hidden');
+        } else {
+            scrollTopBtn.classList.add('hidden');
+        }
+    });
+
+    // Xử lý click nút scroll to top
+    scrollTopBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+
+<!-- QR Code cho nút tải app (chỉ desktop) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    (function () {
+        const el = document.getElementById('appQrCode');
+        if (!el) return;
+        new QRCode(el, {
+            text: '<%- appUrl %>/download',
+            width: 100,
+            height: 100,
+            colorDark: '#003721',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M,
+        });
+    })();
+</script>
+
+<!-- CSS giữ nguyên -->
+<style>
+    .group {
+        position: relative;
+    }
+
+    .group-hover:opacity-100 {
+        pointer-events: none;
+    }
+
+    .group span {
+        white-space: nowrap;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+</style>
