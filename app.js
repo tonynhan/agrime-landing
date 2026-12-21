@@ -5,6 +5,11 @@ const app = express();
 const path = require("path");
 const expressLayouts = require("express-ejs-layouts");
 
+// Số hop proxy tin cậy phía trước landing (vd 1 = nginx/LB). req.ip chỉ lấy từ X-Forwarded-For
+// khi request đến từ proxy tin cậy; 0 = không tin header (dùng IP socket). Chỉnh bằng TRUST_PROXY_HOPS.
+const hops = process.env.TRUST_PROXY_HOPS;
+app.set("trust proxy", hops !== undefined && hops !== "" && Number.isInteger(Number(hops)) && Number(hops) >= 0 ? Number(hops) : 1);
+
 // Cấu hình view engine
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -31,7 +36,11 @@ app.use((req, res, next) => {
 const pageRoutes = require("./routes");
 app.use("/", pageRoutes);
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

@@ -200,7 +200,7 @@
                         <span class="field-label" t="lucky-draw-emoney-label">Số Emoney</span> <span class="required-mark text-red-500">*</span>
                     </label>
                     <input
-                        id="emoney" name="emoney" type="number" step="0.01" min="0"
+                        id="emoney" name="emoney" type="text" inputmode="numeric" pattern="\+?[0-9]{1,14}" maxlength="15" autocomplete="off"
                         t="lucky-draw-emoney-placeholder"
                         placeholder="VD: 1500"
                         class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"

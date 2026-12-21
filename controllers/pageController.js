@@ -136,9 +136,17 @@ exports.getDownload = (req, res) => {
   return res.redirect(PLAY_STORE_URL);
 };
 
+// Số ví/Emoney giữ dạng chuỗi (không parseFloat để khỏi mất số 0 đầu). Tối đa 15 ký tự (cột emoney STRING(15)).
+const WALLET_REGEX = /^\+?\d{1,14}$/;
+exports.WALLET_REGEX = WALLET_REGEX;
+
 exports.postLuckyDrawScan = async (req, res) => {
   try {
     const { phone, name, province, district, precinct, code, emoney, storeName, recaptcha, extraData } = req.body;
+    const walletNumber = typeof emoney === "string" ? emoney.trim() : emoney;
+    if (typeof walletNumber !== "string" || !WALLET_REGEX.test(walletNumber)) {
+      return res.status(400).json({ statusCode: -1, message: "Số ví không hợp lệ.", code: "VALIDATION", data: null, isError: true });
+    }
     const result = await apiService.scanLuckyDraw({
       phone,
       name,
@@ -146,11 +154,11 @@ exports.postLuckyDrawScan = async (req, res) => {
       district,
       precinct,
       code,
-      emoney: parseFloat(emoney),
+      emoney: walletNumber,
       storeName,
       recaptcha,
       ...(extraData !== undefined ? { extraData } : {}),
-    });
+    }, req.ip);
     res.json(result);
   } catch (error) {
     console.error("Lucky draw scan error:", error?.response?.data || error.message);
@@ -163,7 +171,7 @@ exports.postLuckyDrawScan = async (req, res) => {
 exports.postLuckyDrawConfirmOtp = async (req, res) => {
   try {
     const { phone, otp } = req.body;
-    const result = await apiService.confirmOtpLuckyDraw({ phone, otp });
+    const result = await apiService.confirmOtpLuckyDraw({ phone, otp }, req.ip);
     res.json(result);
   } catch (error) {
     console.error("Lucky draw confirm-otp error:", error?.response?.data || error.message);
@@ -176,7 +184,7 @@ exports.postLuckyDrawConfirmOtp = async (req, res) => {
 exports.postLuckyDrawResendOtp = async (req, res) => {
   try {
     const { phone } = req.body;
-    const result = await apiService.resendOtpLuckyDraw({ phone });
+    const result = await apiService.resendOtpLuckyDraw({ phone }, req.ip);
     res.json(result);
   } catch (error) {
     console.error("Lucky draw resend-otp error:", error?.response?.data || error.message);
