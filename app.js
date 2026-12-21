@@ -5,10 +5,16 @@ const app = express();
 const path = require("path");
 const expressLayouts = require("express-ejs-layouts");
 
-// Số hop proxy tin cậy phía trước landing (vd 1 = nginx/LB). req.ip chỉ lấy từ X-Forwarded-For
-// khi request đến từ proxy tin cậy; 0 = không tin header (dùng IP socket). Chỉnh bằng TRUST_PROXY_HOPS.
-const hops = process.env.TRUST_PROXY_HOPS;
-app.set("trust proxy", hops !== undefined && hops !== "" && Number.isInteger(Number(hops)) && Number(hops) >= 0 ? Number(hops) : 1);
+// Mặc định AN TOÀN: chỉ tin proxy loopback (nginx cùng máy). Muốn tin proxy khác, đặt rõ TRUST_PROXY
+// (số hop, hoặc danh sách IP/CIDR/"loopback" cách nhau dấu phẩy); TRUST_PROXY_HOPS (số) vẫn được hỗ trợ.
+function resolveTrustProxy(env) {
+  const raw = (env.TRUST_PROXY !== undefined && env.TRUST_PROXY !== "") ? env.TRUST_PROXY : env.TRUST_PROXY_HOPS;
+  if (raw === undefined || raw === "") return "loopback";
+  if (/^\d+$/.test(raw.trim())) return Number(raw.trim());
+  if (raw.trim() === "true" || raw.trim() === "false") return "loopback"; // không cho tin vô điều kiện
+  return raw.split(",").map((x) => x.trim()).filter(Boolean);
+}
+app.set("trust proxy", resolveTrustProxy(process.env));
 
 // Cấu hình view engine
 app.set("view engine", "ejs");
@@ -44,3 +50,4 @@ if (require.main === module) {
 }
 
 module.exports = app;
+module.exports.resolveTrustProxy = resolveTrustProxy;

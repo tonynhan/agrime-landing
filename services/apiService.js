@@ -1,4 +1,5 @@
 const axios = require("axios");
+const net = require("net");
 const API_BASE_URL = process.env.API_BASE_URL;
 const LUCKY_DRAW_API_URL = process.env.LUCKY_DRAW_API_URL;
 
@@ -6,7 +7,7 @@ const LUCKY_DRAW_API_URL = process.env.LUCKY_DRAW_API_URL;
 // Chỉ gửi đúng 1 IP đã được express xác định (req.ip), không chuyển tiếp nguyên header của client.
 const forwardHeaders = (ip) => {
   const h = { "Content-Type": "application/json" };
-  if (ip) {
+  if (typeof ip === "string" && net.isIP(ip)) {
     h["X-Forwarded-For"] = ip;
     h["X-Real-IP"] = ip;
   }

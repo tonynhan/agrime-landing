@@ -136,14 +136,16 @@ exports.getDownload = (req, res) => {
   return res.redirect(PLAY_STORE_URL);
 };
 
-// Số ví/Emoney giữ dạng chuỗi (không parseFloat để khỏi mất số 0 đầu). Tối đa 15 ký tự (cột emoney STRING(15)).
-const WALLET_REGEX = /^\+?\d{1,14}$/;
+// Số ví/Emoney giữ dạng chuỗi (không parseFloat để khỏi mất số 0 đầu). Bỏ khoảng trắng/chấm/gạch ngang rồi kiểm 8-14 chữ số (cột emoney STRING(15)).
+const WALLET_REGEX = /^\+?\d{8,14}$/;
+const normalizeWallet = (v) => (typeof v === "string" ? v.replace(/[\s.\-]/g, "") : v);
+exports.normalizeWallet = normalizeWallet;
 exports.WALLET_REGEX = WALLET_REGEX;
 
 exports.postLuckyDrawScan = async (req, res) => {
   try {
     const { phone, name, province, district, precinct, code, emoney, storeName, recaptcha, extraData } = req.body;
-    const walletNumber = typeof emoney === "string" ? emoney.trim() : emoney;
+    const walletNumber = normalizeWallet(emoney);
     if (typeof walletNumber !== "string" || !WALLET_REGEX.test(walletNumber)) {
       return res.status(400).json({ statusCode: -1, message: "Số ví không hợp lệ.", code: "VALIDATION", data: null, isError: true });
     }
