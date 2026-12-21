@@ -200,7 +200,7 @@
                         <span class="field-label" t="lucky-draw-emoney-label">Số Emoney</span> <span class="required-mark text-red-500">*</span>
                     </label>
                     <input
-                        id="emoney" name="emoney" type="number" step="0.01" min="0"
+                        id="emoney" name="emoney" type="text" inputmode="tel" pattern="[+0-9 .\-]{8,20}" maxlength="20" autocomplete="off"
                         t="lucky-draw-emoney-placeholder"
                         placeholder="VD: 1500"
                         class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
@@ -388,6 +388,7 @@
             SQ101: 'Cảm ơn bạn đã tham gia! Chúc may mắn lần sau.',
             SQ102: 'Chúc mừng! Bạn đã trúng thưởng.',
             SQ103: 'Mã OTP đã được gửi đến số điện thoại của bạn',
+            VALIDATION: 'Thông tin không hợp lệ, vui lòng kiểm tra lại (số ví/SĐT nhận thưởng gồm 8–14 chữ số).',
         },
         en: {
             SQ000: 'System error',
@@ -403,6 +404,7 @@
             SQ101: 'Thank you for participating! Better luck next time.',
             SQ102: 'Congratulations! You have won a prize.',
             SQ103: 'An OTP code has been sent to your phone number',
+            VALIDATION: 'Invalid information, please check again (wallet/phone number must have 8-14 digits).',
         },
         kh: {
             SQ000: 'កំហុសប្រព័ន្ធ',
@@ -418,6 +420,10 @@
             SQ101: 'អរគុណចំពោះការចូលរួម! សូមសំណាងល្អលើកក្រោយ',
             SQ102: 'អបអរសាទរ! អ្នកបានឈ្នះរង្វាន់',
             SQ103: 'លេខកូដ OTP ត្រូវបានផ្ញើទៅកាន់លេខទូរស័ព្ទរបស់អ្នក',
+            VALIDATION: 'ព័ត៌មានមិនត្រឹមត្រូវ សូមពិនិត្យម្តងទៀត (លេខកាបូប/លេខទូរស័ព្ទ ៨-១៤ ខ្ទង់)',
+        },
+        lo: {
+            VALIDATION: 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງ, ກະລຸນາກວດສອບອີກຄັ້ງ (ເລກກະເປົາ/ເບີໂທ 8-14 ໂຕເລກ)',
         },
     };
 

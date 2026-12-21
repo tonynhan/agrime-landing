@@ -1,6 +1,19 @@
 const axios = require("axios");
+const net = require("net");
 const API_BASE_URL = process.env.API_BASE_URL;
 const LUCKY_DRAW_API_URL = process.env.LUCKY_DRAW_API_URL;
+
+// Header chuyển IP thật của người dùng sang backend (landing gọi thay trình duyệt).
+// Chỉ gửi đúng 1 IP đã được express xác định (req.ip), không chuyển tiếp nguyên header của client.
+const forwardHeaders = (ip) => {
+  const h = { "Content-Type": "application/json" };
+  if (typeof ip === "string" && net.isIP(ip)) {
+    h["X-Forwarded-For"] = ip;
+    h["X-Real-IP"] = ip;
+  }
+  return h;
+};
+exports.forwardHeaders = forwardHeaders;
 
 exports.fetchData = async (endpoint) => {
     /*
@@ -43,23 +56,23 @@ exports.getWards = async (parentCode) => {
   return response.data?.data?.result || [];
 };
 
-exports.scanLuckyDraw = async (data) => {
+exports.scanLuckyDraw = async (data, ip) => {
   const response = await axios.post(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/scan`, data, {
-    headers: { "Content-Type": "application/json" },
+    headers: forwardHeaders(ip),
   });
   return response.data;
 };
 
-exports.confirmOtpLuckyDraw = async (data) => {
+exports.confirmOtpLuckyDraw = async (data, ip) => {
   const response = await axios.post(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/confirm-otp`, data, {
-    headers: { "Content-Type": "application/json" },
+    headers: forwardHeaders(ip),
   });
   return response.data;
 };
 
-exports.resendOtpLuckyDraw = async (data) => {
+exports.resendOtpLuckyDraw = async (data, ip) => {
   const response = await axios.post(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/resend-otp`, data, {
-    headers: { "Content-Type": "application/json" },
+    headers: forwardHeaders(ip),
   });
   return response.data;
 };
