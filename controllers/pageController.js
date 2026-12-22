@@ -77,19 +77,25 @@ exports.getPrivacyPolicy = async (req, res) => {
   }
 };
 
+// Backend cũ chưa trả `fields` (trong lúc triển khai): dùng bộ trường của form trước đây
+const DEFAULT_FIELDS = [
+  ["phone", "Số điện thoại"], ["fullName", "Họ và tên"], ["province", "Tỉnh / Thành phố"], ["district", "Quận / Huyện"],
+  ["precinct", "Phường / Xã"], ["code", "Mã QR trên bao phân"], ["store", "Tên cửa hàng"],
+].map(([key, label]) => ({ key, label, standard: true, required: true, type: "text", labels: {}, options: [] }));
+
+const pageLang = (lang) => (lang === "kh" || lang === "km" ? "km" : ["vi", "en", "lo"].includes(lang) ? lang : "vi");
+
 exports.getLuckyDraw = async (req, res) => {
+  const lang = pageLang(req.query.lang);
   const [provincesResult, activeResult] = await Promise.allSettled([
     apiService.getProvinces(),
-    apiService.getLuckyDrawActive(),
+    apiService.getLuckyDrawActive(lang),
   ]);
   const provinces = provincesResult.status === "fulfilled" ? provincesResult.value : [];
   const activeData = activeResult.status === "fulfilled" ? activeResult.value?.data : null;
   const backgroundImage = activeData?.image || "/assets/images/background-lucky-draw.png";
   const hasActiveProgram = !!activeData;
-  const rawExtra = activeData?.extraData;
-  const extraData = Array.isArray(rawExtra)
-    ? (Array.isArray(rawExtra[0]) ? rawExtra[0] : rawExtra)
-    : [];
+  const fields = Array.isArray(activeData?.fields) ? activeData.fields : DEFAULT_FIELDS;
   if (provincesResult.status === "rejected") {
     console.error("getLuckyDraw provinces error:", provincesResult.reason?.message);
   }
@@ -99,7 +105,7 @@ exports.getLuckyDraw = async (req, res) => {
     provinces,
     backgroundImage,
     hasActiveProgram,
-    extraData,
+    fields,
   });
 };
 
@@ -144,7 +150,7 @@ exports.WALLET_REGEX = WALLET_REGEX;
 
 exports.postLuckyDrawScan = async (req, res) => {
   try {
-    const { phone, name, province, district, precinct, code, emoney, storeName, recaptcha, extraData } = req.body;
+    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData } = req.body;
     const walletNumber = normalizeWallet(emoney);
     if (typeof walletNumber !== "string" || !WALLET_REGEX.test(walletNumber)) {
       return res.status(400).json({ statusCode: -1, message: "Số ví không hợp lệ.", code: "VALIDATION", data: null, isError: true });
@@ -158,8 +164,10 @@ exports.postLuckyDrawScan = async (req, res) => {
       code,
       emoney: walletNumber,
       storeName,
+      storePhone,
       recaptcha,
-      ...(extraData !== undefined ? { extraData } : {}),
+      fields,
+      ...(extraData !== undefined ? { extraData } : {}), // trang đã mở từ trước bản này
     }, req.ip);
     res.json(result);
   } catch (error) {

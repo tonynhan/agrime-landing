@@ -1,0 +1,78 @@
+// A-7.1 (BG-7/BG-8): landing dựng form theo cấu hình field của chương trình.
+jest.mock("axios");
+const request = require("supertest");
+
+const std = (key, label, over = {}) => ({ key, standard: true, type: "text", required: false, label, labels: { vi: label, en: `${key}-en`, km: `${key}-km`, lo: label }, options: [], ...over });
+const custom = (key, label, over = {}) => ({ ...std(key, label), standard: false, ...over });
+
+let axios;
+function load(active) {
+  jest.resetModules();
+  jest.doMock("axios");
+  process.env.LUCKY_DRAW_API_URL = "http://backend.test";
+  axios = require("axios");
+  axios.get.mockImplementation(async (url) => (url.endsWith("/lucky-draw/active") ? { data: { data: active } } : { data: { data: { result: [] } } }));
+  axios.post.mockResolvedValue({ data: { statusCode: 1, isError: false, code: "SQ103" } });
+  return require("../app");
+}
+const page = async (fields, query = "") => (await request(load(fields && { image: null, fields })).get(`/lucky-draw${query}`).expect(200)).text;
+const order = (html) => [...html.matchAll(/data-field="([^"<%]+)"/g)].map((m) => m[1]);
+const tag = (html, id) => (html.match(new RegExp(`<(input|select|textarea)[^>]*id="${id}"[^>]*>`)) || [""])[0];
+
+const FIELDS = [
+  std("fullName", "Họ và tên", { required: true }), std("phone", "Số điện thoại", { required: true }),
+  custom("crop", "Loại cây trồng", { type: "select", required: true, options: ["Lúa", "Cà phê"] }),
+  std("code", "Mã dự thưởng", { required: true }), std("store", "Cửa hàng"), std("province", "Tỉnh", { required: true }),
+  custom("area", "Diện tích", { type: "number" }), custom("ok", "Đồng ý", { type: "checkbox", required: true }),
+];
+
+test("chỉ hiện field đang bật, đúng thứ tự, đúng loại và bắt buộc", async () => {
+  const html = await page(FIELDS);
+  expect(order(html)).toEqual(["fullName", "phone", "crop", "code", "emoney", "store", "province", "area", "ok"]);
+  for (const off of ["storePhone", "district", "precinct"]) expect(html).not.toContain(`id="${off}"`);
+  expect(tag(html, "dyn_2")).toMatch(/^<select[^>]*required/);
+  expect(html).toContain('<option value="Cà phê">Cà phê</option>');
+  expect(tag(html, "store")).not.toContain("required");
+  expect(tag(html, "dyn_6")).toContain('type="number"');
+  expect(tag(html, "dyn_7")).toMatch(/type="checkbox".*required/);
+  expect(html).toContain('data-field-label="2">Loại cây trồng</span> <span class="required-mark');
+  expect(html).toContain('data-field-label="4">Cửa hàng</span> \n');
+});
+
+test("gọi backend theo ngôn ngữ trang (kh -> km)", async () => {
+  await page(FIELDS, "?lang=kh");
+  const call = axios.get.mock.calls.find(([url]) => url.endsWith("/lucky-draw/active"));
+  expect(call[1]).toEqual({ params: { lang: "km" } });
+});
+
+test("nhãn do admin nhập không chèn được HTML/script", async () => {
+  const evil = "</script><img src=x onerror=alert(1)>";
+  const html = await page([std("fullName", evil), custom(evil, evil, { type: "select", options: [evil] })]);
+  expect(html).not.toContain(evil);
+});
+
+test("backend cũ không trả fields: giữ form trước đây", async () => {
+  const html = (await request(load({ image: null, extraData: [] })).get("/lucky-draw").expect(200)).text;
+  expect(order(html)).toEqual(["phone", "fullName", "province", "district", "precinct", "code", "emoney", "store"]);
+});
+
+test("không có chương trình: không dựng form", async () => {
+  const html = await page(null);
+  expect(html).not.toContain('id="luckyDrawForm"');
+});
+
+test("script nhúng trong trang đúng cú pháp", async () => {
+  const html = await page(FIELDS);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const s of scripts) expect(() => new Function(s)).not.toThrow();
+});
+
+test("POST /scan chuyển storeName, storePhone, fields sang backend và trả nguyên lỗi field", async () => {
+  const app = load(null);
+  axios.post.mockResolvedValue({ data: { statusCode: -1, isError: true, code: "SQ001", data: { field: "crop", reason: "REQUIRED" } } });
+  const body = { phone: "012300001", name: "A", code: "T1-OK-1", emoney: "012300001", storeName: "S", storePhone: "012300104", fields: { crop: "Lúa" }, recaptcha: "t" };
+  const res = await request(app).post("/lucky-draw/scan").send(body).expect(200);
+  expect(res.body.data).toEqual({ field: "crop", reason: "REQUIRED" });
+  expect(axios.post.mock.calls[0][1]).toMatchObject({ storeName: "S", storePhone: "012300104", fields: { crop: "Lúa" } });
+});
