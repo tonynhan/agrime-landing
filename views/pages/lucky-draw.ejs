@@ -58,172 +58,74 @@
             <% } else { %>
 
             <!-- Form -->
-            <form id="luckyDrawForm" class="p-3 sm:p-4 space-y-2">
+            <form id="luckyDrawForm" class="p-3 sm:p-4 space-y-2" novalidate>
 
-                <!-- Số điện thoại -->
-                <div data-field="phone">
-                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
-                        <span class="field-label" t="lucky-draw-phone-label">Số điện thoại</span> <span class="required-mark text-red-500">*</span>
+                <!-- A-7.1: form dựng theo cấu hình chương trình (bật/tắt, bắt buộc, thứ tự, nhãn theo ngôn ngữ) -->
+                <% const inputClass = "w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"; %>
+                <% const AREAS = { province: { key: "province", i18n: "province", text: "Chọn tỉnh / thành phố" }, district: { key: "district", i18n: "district", text: "Chọn quận / huyện" }, precinct: { key: "precinct", i18n: "ward", text: "Chọn phường / xã" } }; %>
+                <% fields.forEach((f, i) => { %>
+                <% const inputId = !f.standard ? "dyn_" + i : f.key === "fullName" ? "name" : f.key; %>
+                <% const req = f.required ? "required" : ""; %>
+                <div data-field="<%= f.key %>">
+                    <label class="block text-xs font-semibold text-[#003721] mb-0.5" for="<%= inputId %>">
+                        <span class="field-label" data-field-label="<%= i %>"><%= f.label %></span> <% if (f.required) { %><span class="required-mark text-red-500">*</span><% } %>
                     </label>
-                    <input
-                        id="phone" name="phone" type="tel"
-                        t="lucky-draw-phone-placeholder"
-                        placeholder="VD: 0901234567"
-                        inputmode="numeric"
-                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
-                        required
-                        onkeypress="return /[0-9]/.test(event.key)"
-                        oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                    />
-                </div>
-
-                <!-- Họ tên -->
-                <div data-field="name">
-                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
-                        <span class="field-label" t="full-name">Họ và tên</span> <span class="required-mark text-red-500">*</span>
-                    </label>
-                    <input
-                        id="name" name="name" type="text"
-                        t="lucky-draw-name-placeholder"
-                        placeholder="VD: Nguyễn Văn A"
-                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
-                        required
-                    />
-                </div>
-
-                <!-- Tỉnh/thành -->
-                <div data-field="province">
-                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
-                        <span class="field-label" t="lucky-draw-province-label">Tỉnh / Thành phố</span> <span class="required-mark text-red-500">*</span>
-                    </label>
+                    <% if (f.standard && AREAS[f.key]) { const a = AREAS[f.key]; %>
                     <div class="relative">
-                        <button type="button" id="provinceBtn"
-                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-[#007445]">
-                            <span id="provinceBtnText" class="text-gray-400">Chọn tỉnh / thành phố</span>
+                        <button type="button" id="<%= f.key %>Btn" <%= f.key === "province" ? "" : "disabled" %>
+                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg <%= f.key === "province" ? "bg-white" : "bg-gray-100" %> text-sm text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-[#007445] disabled:opacity-60 disabled:cursor-not-allowed">
+                            <span id="<%= f.key %>BtnText" class="text-gray-400"><%= a.text %></span>
                             <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
                         </button>
-                        <input type="hidden" id="province" name="province" />
-
-                        <!-- Dropdown panel -->
-                        <div id="provinceDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
+                        <input type="hidden" id="<%= f.key %>" name="<%= f.key %>" />
+                        <div id="<%= f.key %>Dropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
                             <div class="p-3 border-b border-gray-100">
                                 <div class="relative">
-                                    <input type="text" id="provinceSearch"
-                                        t="lucky-draw-search-province"
-                                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007445]"
-                                        placeholder="Tìm tỉnh / thành...">
+                                    <input type="text" id="<%= f.key %>Search" t="lucky-draw-search-<%= a.i18n %>"
+                                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007445]">
                                     <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                                 </div>
                             </div>
-                            <ul id="provinceList" class="max-h-52 overflow-y-auto divide-y divide-gray-100 text-sm"></ul>
+                            <ul id="<%= f.key %>List" class="max-h-52 overflow-y-auto divide-y divide-gray-100 text-sm"></ul>
                         </div>
                     </div>
+                    <% } else if (f.key === "phone") { %>
+                    <input id="phone" name="phone" type="tel" t="lucky-draw-phone-placeholder" placeholder="VD: 0901234567" inputmode="numeric" class="<%= inputClass %>" required
+                        onkeypress="return /[0-9]/.test(event.key)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+                    <% } else if (f.key === "fullName") { %>
+                    <input id="name" name="name" type="text" maxlength="100" t="lucky-draw-name-placeholder" placeholder="VD: Nguyễn Văn A" class="<%= inputClass %>" required />
+                    <% } else if (f.key === "code") { %>
+                    <input id="code" name="code" type="text" t="lucky-draw-qr-placeholder" placeholder="VD: DCM-XXXX-YYYY" class="<%= inputClass %> font-mono" required />
+                    <% } else if (f.key === "store") { %>
+                    <input id="store" name="storeName" type="text" maxlength="200" t="lucky-draw-store-placeholder" placeholder="VD: Cửa hàng ABC" class="<%= inputClass %>" <%= req %> />
+                    <% } else if (f.key === "storePhone") { %>
+                    <input id="storePhone" name="storePhone" type="tel" maxlength="20" t="lucky-draw-store-phone-placeholder" placeholder="VD: 012 345 678" class="<%= inputClass %>" <%= req %> />
+                    <% } else if (f.type === "select") { %>
+                    <select id="<%= inputId %>" data-custom="<%= i %>" class="<%= inputClass %>" <%= req %>>
+                        <option value="">--</option>
+                        <% f.options.forEach((o) => { %><option value="<%= o %>"><%= o %></option><% }) %>
+                    </select>
+                    <% } else if (f.type === "checkbox") { %>
+                    <input id="<%= inputId %>" data-custom="<%= i %>" type="checkbox" class="h-4 w-4 accent-[#007445]" <%= req %> />
+                    <% } else if (f.type === "textarea") { %>
+                    <textarea id="<%= inputId %>" data-custom="<%= i %>" rows="3" maxlength="500" class="<%= inputClass %>" <%= req %>></textarea>
+                    <% } else { %>
+                    <input id="<%= inputId %>" data-custom="<%= i %>" type="<%= f.type === "number" || f.type === "date" ? f.type : "text" %>" <%= f.type === "number" ? "step=any" : "maxlength=500" %> class="<%= inputClass %>" <%= req %> />
+                    <% } %>
+                    <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
                 </div>
-
-                <!-- Quận/Huyện -->
-                <div data-field="district">
-                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
-                        <span class="field-label" t="lucky-draw-district-label">Quận / Huyện</span> <span class="required-mark text-red-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <button type="button" id="districtBtn"
-                            disabled
-                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-gray-100 text-sm text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-[#007445] disabled:opacity-60 disabled:cursor-not-allowed">
-                            <span id="districtBtnText" class="text-gray-400">Chọn quận / huyện</span>
-                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
-                        </button>
-                        <input type="hidden" id="district" name="district" />
-
-                        <!-- Dropdown panel -->
-                        <div id="districtDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
-                            <div class="p-3 border-b border-gray-100">
-                                <div class="relative">
-                                    <input type="text" id="districtSearch"
-                                        t="lucky-draw-search-district"
-                                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007445]"
-                                        placeholder="Tìm quận / huyện...">
-                                    <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                                </div>
-                            </div>
-                            <ul id="districtList" class="max-h-52 overflow-y-auto divide-y divide-gray-100 text-sm"></ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Phường/Xã -->
-                <div data-field="precinct">
-                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
-                        <span class="field-label" t="lucky-draw-ward-label">Phường / Xã</span> <span class="required-mark text-red-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <button type="button" id="wardBtn"
-                            disabled
-                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-gray-100 text-sm text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-[#007445] disabled:opacity-60 disabled:cursor-not-allowed">
-                            <span id="wardBtnText" class="text-gray-400">Chọn phường / xã</span>
-                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
-                        </button>
-                        <input type="hidden" id="precinct" name="precinct" />
-
-                        <!-- Dropdown panel -->
-                        <div id="wardDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
-                            <div class="p-3 border-b border-gray-100">
-                                <div class="relative">
-                                    <input type="text" id="wardSearch"
-                                        t="lucky-draw-search-ward"
-                                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007445]"
-                                        placeholder="Tìm phường / xã...">
-                                    <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                                </div>
-                            </div>
-                            <ul id="wardList" class="max-h-52 overflow-y-auto divide-y divide-gray-100 text-sm"></ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mã QR -->
-                <div data-field="code">
-                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
-                        <span class="field-label" t="lucky-draw-qr-label">Mã QR trên bao phân</span> <span class="required-mark text-red-500">*</span>
-                    </label>
-                    <input
-                        id="code" name="code" type="text"
-                        t="lucky-draw-qr-placeholder"
-                        placeholder="VD: DCM-XXXX-YYYY"
-                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
-                        required
-                    />
-                </div>
-
-                <!-- Emoney -->
+                <% if (f.key === "code") { %>
+                <!-- Số nhận thưởng: luôn có, không thuộc cấu hình field -->
                 <div data-field="emoney">
                     <label class="block text-xs font-semibold text-[#003721] mb-0.5">
                         <span class="field-label" t="lucky-draw-emoney-label">Số Emoney</span> <span class="required-mark text-red-500">*</span>
                     </label>
-                    <input
-                        id="emoney" name="emoney" type="text" inputmode="tel" pattern="[+0-9 .\-]{8,20}" maxlength="20" autocomplete="off"
-                        t="lucky-draw-emoney-placeholder"
-                        placeholder="VD: 1500"
-                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
-                        required
-                    />
+                    <input id="emoney" name="emoney" type="text" inputmode="tel" pattern="[+0-9 .\-]{8,20}" maxlength="20" autocomplete="off"
+                        t="lucky-draw-emoney-placeholder" placeholder="VD: 1500" class="<%= inputClass %>" required />
+                    <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
                 </div>
-
-                <!-- Tên cửa hàng -->
-                <div data-field="storeName">
-                    <label class="block text-xs font-semibold text-[#003721] mb-0.5">
-                        <span class="field-label" t="lucky-draw-store-label">Tên cửa hàng</span> <span class="required-mark text-red-500">*</span>
-                    </label>
-                    <input
-                        id="storeName" name="storeName" type="text"
-                        t="lucky-draw-store-placeholder"
-                        placeholder="VD: Cửa hàng ABC"
-                        class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
-                        required
-                    />
-                </div>
-
-                <!-- Dynamic extra fields (isDefault=0) inserted here by JS -->
-                <div id="dynamicFieldsAnchor"></div>
+                <% } %>
+                <% }) %>
 
                 <!-- reCAPTCHA notice -->
                 <p class="text-xs text-gray-400 text-center">
@@ -364,14 +266,22 @@
     </div>
 </div>
 
+<script src="/assets/js/lucky-draw-validate.js"></script>
 <script>
     const RECAPTCHA_SITE_KEY = '<%= recaptchaSiteKey %>';
 
-    const PROVINCES = <%- JSON.stringify(provinces) %>;
-    const FIELD_CONFIG = <%- JSON.stringify(extraData) %>;
-    const FIELD_CONFIG_MAP = Object.fromEntries(FIELD_CONFIG.map(f => [f.field, f]));
-    let DISTRICTS = [];
-    let WARDS = [];
+    // Nhúng JSON an toàn: nhãn do admin nhập không được thoát khỏi thẻ script
+    const PROVINCES = <%- JSON.stringify(provinces || []).replace(/</g, "\\u003c") %>;
+    const FIELDS = <%- JSON.stringify(fields || []).replace(/</g, "\\u003c") %>;
+    const AREA_KEYS = ['province', 'district', 'precinct'];
+    const AREA_I18N = { province: 'province', district: 'district', precinct: 'ward' };
+    const hasField = (key) => FIELDS.some(f => f.standard && f.key === key);
+    const FIELD_MESSAGES = {
+        vi: { REQUIRED: '{field} là bắt buộc.', OTHER: 'Định dạng không chính xác.' },
+        en: { REQUIRED: '{field} is required.', OTHER: 'Invalid format.' },
+        kh: { REQUIRED: 'ត្រូវការ {field}។', OTHER: 'ទម្រង់មិនត្រឹមត្រូវ។' },
+        lo: { REQUIRED: 'ຕ້ອງລະບຸ {field}.', OTHER: 'ຮູບແບບບໍ່ຖືກຕ້ອງ.' },
+    };
 
     const CODE_MESSAGES = {
         vi: {
@@ -388,6 +298,7 @@
             SQ101: 'Cảm ơn bạn đã tham gia! Chúc may mắn lần sau.',
             SQ102: 'Chúc mừng! Bạn đã trúng thưởng.',
             SQ103: 'Mã OTP đã được gửi đến số điện thoại của bạn',
+            SQ011: 'Hệ thống đang bận, vui lòng thử lại',
             VALIDATION: 'Thông tin không hợp lệ, vui lòng kiểm tra lại (số ví/SĐT nhận thưởng gồm 8–14 chữ số).',
         },
         en: {
@@ -404,6 +315,7 @@
             SQ101: 'Thank you for participating! Better luck next time.',
             SQ102: 'Congratulations! You have won a prize.',
             SQ103: 'An OTP code has been sent to your phone number',
+            SQ011: 'The system is busy, please try again',
             VALIDATION: 'Invalid information, please check again (wallet/phone number must have 8-14 digits).',
         },
         kh: {
@@ -420,6 +332,7 @@
             SQ101: 'អរគុណចំពោះការចូលរួម! សូមសំណាងល្អលើកក្រោយ',
             SQ102: 'អបអរសាទរ! អ្នកបានឈ្នះរង្វាន់',
             SQ103: 'លេខកូដ OTP ត្រូវបានផ្ញើទៅកាន់លេខទូរស័ព្ទរបស់អ្នក',
+            SQ011: 'ប្រព័ន្ធកំពុងរវល់ សូមព្យាយាមម្តងទៀត។',
             VALIDATION: 'ព័ត៌មានមិនត្រឹមត្រូវ សូមពិនិត្យម្តងទៀត (លេខកាបូប/លេខទូរស័ព្ទ ៨-១៤ ខ្ទង់)',
         },
         lo: {
@@ -433,358 +346,207 @@
         return (CODE_MESSAGES[lang] && CODE_MESSAGES[lang][code]) || null;
     }
 
-    // ---- Dynamic form config ----
-    const COMBOBOX_FIELDS = new Set(['province', 'district', 'precinct']);
-
+    // ---- Nhãn theo ngôn ngữ (dự phòng đã xử lý ở server: labels đủ 4 ngôn ngữ) ----
     function getLangKey() {
         const lang = localStorage.getItem('selectedLanguage') || 'vi';
         return lang === 'kh' ? 'km' : lang;
     }
 
-    function getFieldLabel(f) {
-        const key = getLangKey();
-        return f[`display_${key}`] || f.display_vi || '';
+    function fieldLabel(f) {
+        return (f.labels && f.labels[getLangKey()]) || f.label || f.key;
     }
 
-    function configureForm() {
-        FIELD_CONFIG.forEach(f => {
-            const wrapper = document.querySelector(`[data-field="${f.field}"]`);
-            if (f.isDefault === 0 || f.isDefault == null) {
-                if (!wrapper && f.isShow) createDynamicField(f);
-                else if (wrapper) {
-                    wrapper.style.display = f.isShow ? '' : 'none';
-                    const labelEl = wrapper.querySelector('.field-label');
-                    if (labelEl) labelEl.textContent = getFieldLabel(f);
-                }
-                return;
-            }
-            if (!wrapper) return;
-            wrapper.style.display = f.isShow ? '' : 'none';
-            const labelEl = wrapper.querySelector('.field-label');
-            if (labelEl) labelEl.textContent = getFieldLabel(f);
-            const mark = wrapper.querySelector('.required-mark');
-            if (mark) mark.style.display = f.isRequired ? '' : 'none';
-            if (!COMBOBOX_FIELDS.has(f.field)) {
-                const input = wrapper.querySelector('input:not([type="hidden"])');
-                if (input) input.toggleAttribute('required', !!f.isRequired);
-            }
+    function applyLabels() {
+        document.querySelectorAll('[data-field-label]').forEach(el => {
+            const f = FIELDS[Number(el.getAttribute('data-field-label'))];
+            if (f) el.textContent = fieldLabel(f);
         });
     }
 
-    function createDynamicField(f) {
-        const isNumber = f.type === 'Number';
-        const label = getFieldLabel(f);
-        const wrapper = document.createElement('div');
-        wrapper.setAttribute('data-field', f.field);
-        wrapper.setAttribute('data-is-default', '0');
-        wrapper.innerHTML = `<label class="block text-xs font-semibold text-[#003721] mb-0.5">
-            <span class="field-label">${label}</span>${f.isRequired ? ' <span class="required-mark text-red-500">*</span>' : '<span class="required-mark text-red-500" style="display:none">*</span>'}
-            </label>
-            <input id="dyn_${f.field}" name="${f.field}" type="${isNumber ? 'tel' : 'text'}"
-                class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"
-                ${f.isRequired ? 'required' : ''}
-                ${isNumber ? 'inputmode="numeric" onkeypress="return /[0-9]/.test(event.key)" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"' : ''} />`;
-        document.getElementById('dynamicFieldsAnchor').before(wrapper);
+    // ---- Lỗi tại từng field (B.I-4.3 AC-08/E-4) ----
+    const fieldBox = (key) => Array.from(document.querySelectorAll('#luckyDrawForm [data-field]')).find(el => el.getAttribute('data-field') === key);
+    const fieldControl = (box) => box.querySelector('input[type="hidden"]') || box.querySelector('input, select, textarea');
+
+    function renderFieldError(box) {
+        const reason = box.getAttribute('data-reason');
+        const el = box.querySelector('[data-error]');
+        const f = FIELDS.find(x => x.key === box.getAttribute('data-field'));
+        const label = f ? fieldLabel(f) : box.querySelector('.field-label').textContent;
+        const lang = localStorage.getItem('selectedLanguage') || 'vi';
+        const m = FIELD_MESSAGES[lang] || FIELD_MESSAGES.en;
+        el.textContent = reason ? (m[reason] || m.OTHER).replace('{field}', () => label) : '';
+        el.classList.toggle('hidden', !reason);
     }
 
-    // ---- Province dropdown ----
-    function buildProvinceList(filter = '') {
-        const ul = document.getElementById('provinceList');
+    function setFieldError(box, reason) {
+        if (reason) box.setAttribute('data-reason', reason);
+        else box.removeAttribute('data-reason');
+        renderFieldError(box);
+    }
+
+    function focusField(box) {
+        const target = box.querySelector('button, input:not([type="hidden"]), select, textarea');
+        if (target) target.focus();
+        box.scrollIntoView({ block: 'center' });
+    }
+
+    // Kiểm toàn bộ form; trả field lỗi đầu tiên (hoặc undefined)
+    function validateFields() {
+        const boxes = Array.from(document.querySelectorAll('#luckyDrawForm [data-field]'));
+        boxes.forEach(box => {
+            const el = fieldControl(box);
+            const f = FIELDS.find(x => x.key === box.getAttribute('data-field'));
+            const area = el.type === 'hidden';
+            setFieldError(box, luckyFieldReason({
+                type: el.type,
+                required: area ? !!(f && f.required) : el.required,
+                value: el.value,
+                checked: el.checked,
+                badInput: !area && el.validity.badInput,
+                valid: area || el.validity.valid,
+            }));
+        });
+        return boxes.find(box => box.hasAttribute('data-reason'));
+    }
+
+    // ---- Tỉnh / Huyện / Xã (chỉ những cấp đang bật) ----
+    const AREA_DATA = { province: PROVINCES, district: [], precinct: [] };
+    const AREA_API = { district: '/api/districts', precinct: '/api/wards' };
+    const byId = (id) => document.getElementById(id);
+    const i18nText = (id) => byId(id).textContent;
+    const placeholder = (key) => i18nText('i18n-select-' + AREA_I18N[key]);
+
+    function setAreaText(key, text, chosen) {
+        const el = byId(key + 'BtnText');
+        el.textContent = text;
+        el.classList.toggle('text-gray-400', !chosen);
+        el.classList.toggle('text-gray-800', chosen);
+    }
+
+    function setAreaEnabled(key, on) {
+        const btn = byId(key + 'Btn');
+        btn.disabled = !on;
+        btn.classList.toggle('bg-white', on);
+        btn.classList.toggle('bg-gray-100', !on);
+    }
+
+    function buildAreaList(key, filter = '') {
+        if (!hasField(key)) return;
+        const ul = byId(key + 'List');
         ul.innerHTML = '';
-        const filtered = PROVINCES.filter(p =>
-            (p.name || '').toLowerCase().includes(filter.toLowerCase())
-        );
-        filtered.forEach(p => {
+        const filtered = AREA_DATA[key].filter(a => (a.name || '').toLowerCase().includes(filter.toLowerCase()));
+        filtered.forEach(a => {
             const li = document.createElement('li');
             li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
-            li.textContent = p.name;
-            li.onclick = () => selectProvince(p.name, p.areaCode);
+            li.textContent = a.name;
+            li.onclick = () => selectArea(key, a.name, a.areaCode);
             ul.appendChild(li);
         });
         if (!filtered.length) {
             const li = document.createElement('li');
             li.className = 'px-4 py-3 text-gray-400 text-sm text-center';
-            li.textContent = document.getElementById('i18n-not-found').textContent;
+            li.textContent = i18nText('i18n-not-found');
             ul.appendChild(li);
         }
     }
 
-    function getProvincePlaceholder() {
-        return document.getElementById('i18n-select-province').textContent;
+    function closeArea(key) {
+        byId(key + 'Dropdown').classList.add('hidden');
+        byId(key + 'Search').value = '';
+        buildAreaList(key);
     }
 
-    function selectProvince(name, areaCode) {
-        document.getElementById('province').value = areaCode;
-        const btn = document.getElementById('provinceBtnText');
-        btn.textContent = name;
-        btn.classList.remove('text-gray-400');
-        btn.classList.add('text-gray-800');
-        closeProvinceDropdown();
-        resetDistrict();
-        fetchDistricts(areaCode);
+    function resetArea(key) {
+        if (!hasField(key)) return;
+        if (key !== 'province') { AREA_DATA[key] = []; setAreaEnabled(key, false); }
+        byId(key).value = '';
+        setAreaText(key, placeholder(key), false);
+        closeArea(key);
     }
 
-    // ---- District helpers ----
-    function fetchDistricts(parentCode) {
-        const districtBtn = document.getElementById('districtBtn');
-        const districtBtnText = document.getElementById('districtBtnText');
-        districtBtn.disabled = true;
-        districtBtnText.textContent = 'Đang tải...';
-        fetch(`/api/districts?parentCode=${encodeURIComponent(parentCode)}`)
+    function selectArea(key, name, areaCode) {
+        byId(key).value = areaCode;
+        setAreaText(key, name, true);
+        setFieldError(fieldBox(key), null);
+        closeArea(key);
+        const lower = AREA_KEYS.slice(AREA_KEYS.indexOf(key) + 1);
+        lower.forEach(resetArea);
+        if (lower.length && hasField(lower[0])) fetchArea(lower[0], areaCode);
+    }
+
+    function fetchArea(key, parentCode) {
+        setAreaText(key, 'Đang tải...', false);
+        fetch(`${AREA_API[key]}?parentCode=${encodeURIComponent(parentCode)}`)
             .then(r => r.json())
             .then(data => {
-                DISTRICTS = data;
-                districtBtn.disabled = false;
-                districtBtn.classList.remove('bg-gray-100');
-                districtBtn.classList.add('bg-white');
-                districtBtnText.textContent = document.getElementById('i18n-select-district').textContent;
-                buildDistrictList();
+                AREA_DATA[key] = data;
+                setAreaEnabled(key, true);
+                setAreaText(key, placeholder(key), false);
+                buildAreaList(key);
             })
-            .catch(() => {
-                DISTRICTS = [];
-                districtBtnText.textContent = document.getElementById('i18n-select-district').textContent;
-            });
+            .catch(() => { AREA_DATA[key] = []; setAreaText(key, placeholder(key), false); });
     }
 
-    function resetDistrict() {
-        DISTRICTS = [];
-        document.getElementById('district').value = '';
-        const btn = document.getElementById('districtBtn');
-        btn.disabled = true;
-        btn.classList.remove('bg-white');
-        btn.classList.add('bg-gray-100');
-        const btnText = document.getElementById('districtBtnText');
-        btnText.textContent = document.getElementById('i18n-select-district').textContent;
-        btnText.classList.add('text-gray-400');
-        btnText.classList.remove('text-gray-800');
-        closeDistrictDropdown();
-        resetWard();
-    }
-
-    function buildDistrictList(filter = '') {
-        const ul = document.getElementById('districtList');
-        ul.innerHTML = '';
-        const filtered = DISTRICTS.filter(d =>
-            (d.name || '').toLowerCase().includes(filter.toLowerCase())
-        );
-        filtered.forEach(d => {
-            const li = document.createElement('li');
-            li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
-            li.textContent = d.name;
-            li.onclick = () => selectDistrict(d.name, d.areaCode);
-            ul.appendChild(li);
+    AREA_KEYS.filter(hasField).forEach(key => {
+        byId(key + 'Btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (byId(key + 'Btn').disabled) return;
+            const dd = byId(key + 'Dropdown');
+            dd.classList.toggle('hidden');
+            if (!dd.classList.contains('hidden')) byId(key + 'Search').focus();
         });
-        if (!filtered.length) {
-            const li = document.createElement('li');
-            li.className = 'px-4 py-3 text-gray-400 text-sm text-center';
-            li.textContent = document.getElementById('i18n-not-found').textContent;
-            ul.appendChild(li);
-        }
-    }
-
-    function selectDistrict(name, areaCode) {
-        document.getElementById('district').value = areaCode;
-        const btnText = document.getElementById('districtBtnText');
-        btnText.textContent = name;
-        btnText.classList.remove('text-gray-400');
-        btnText.classList.add('text-gray-800');
-        closeDistrictDropdown();
-        resetWard();
-        fetchWards(areaCode);
-    }
-
-    // ---- Ward helpers ----
-    function fetchWards(parentCode) {
-        const wardBtn = document.getElementById('wardBtn');
-        const wardBtnText = document.getElementById('wardBtnText');
-        wardBtn.disabled = true;
-        wardBtnText.textContent = 'Đang tải...';
-        fetch(`/api/wards?parentCode=${encodeURIComponent(parentCode)}`)
-            .then(r => r.json())
-            .then(data => {
-                WARDS = data;
-                wardBtn.disabled = false;
-                wardBtn.classList.remove('bg-gray-100');
-                wardBtn.classList.add('bg-white');
-                wardBtnText.textContent = document.getElementById('i18n-select-ward').textContent;
-                buildWardList();
-            })
-            .catch(() => {
-                WARDS = [];
-                wardBtnText.textContent = document.getElementById('i18n-select-ward').textContent;
-            });
-    }
-
-    function resetWard() {
-        WARDS = [];
-        document.getElementById('precinct').value = '';
-        const btn = document.getElementById('wardBtn');
-        btn.disabled = true;
-        btn.classList.remove('bg-white');
-        btn.classList.add('bg-gray-100');
-        const btnText = document.getElementById('wardBtnText');
-        btnText.textContent = document.getElementById('i18n-select-ward').textContent;
-        btnText.classList.add('text-gray-400');
-        btnText.classList.remove('text-gray-800');
-        closeWardDropdown();
-    }
-
-    function buildWardList(filter = '') {
-        const ul = document.getElementById('wardList');
-        ul.innerHTML = '';
-        const filtered = WARDS.filter(w =>
-            (w.name || '').toLowerCase().includes(filter.toLowerCase())
-        );
-        filtered.forEach(w => {
-            const li = document.createElement('li');
-            li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
-            li.textContent = w.name;
-            li.onclick = () => selectWard(w.name, w.areaCode);
-            ul.appendChild(li);
-        });
-        if (!filtered.length) {
-            const li = document.createElement('li');
-            li.className = 'px-4 py-3 text-gray-400 text-sm text-center';
-            li.textContent = document.getElementById('i18n-not-found').textContent;
-            ul.appendChild(li);
-        }
-    }
-
-    function selectWard(name, areaCode) {
-        document.getElementById('precinct').value = areaCode;
-        const btnText = document.getElementById('wardBtnText');
-        btnText.textContent = name;
-        btnText.classList.remove('text-gray-400');
-        btnText.classList.add('text-gray-800');
-        closeWardDropdown();
-    }
-
-    function closeWardDropdown() {
-        document.getElementById('wardDropdown').classList.add('hidden');
-        document.getElementById('wardSearch').value = '';
-        buildWardList();
-    }
-
-    function closeDistrictDropdown() {
-        document.getElementById('districtDropdown').classList.add('hidden');
-        document.getElementById('districtSearch').value = '';
-        buildDistrictList();
-    }
-
-    function closeProvinceDropdown() {
-        document.getElementById('provinceDropdown').classList.add('hidden');
-        document.getElementById('provinceSearch').value = '';
-        buildProvinceList();
-    }
-
-    document.getElementById('provinceBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const dd = document.getElementById('provinceDropdown');
-        dd.classList.toggle('hidden');
-        if (!dd.classList.contains('hidden')) {
-            document.getElementById('provinceSearch').focus();
-        }
-    });
-
-    document.getElementById('provinceSearch').addEventListener('input', (e) => {
-        buildProvinceList(e.target.value);
-    });
-
-    document.getElementById('districtBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (document.getElementById('districtBtn').disabled) return;
-        const dd = document.getElementById('districtDropdown');
-        dd.classList.toggle('hidden');
-        if (!dd.classList.contains('hidden')) {
-            document.getElementById('districtSearch').focus();
-        }
-    });
-
-    document.getElementById('districtSearch').addEventListener('input', (e) => {
-        buildDistrictList(e.target.value);
-    });
-
-    document.getElementById('wardBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (document.getElementById('wardBtn').disabled) return;
-        const dd = document.getElementById('wardDropdown');
-        dd.classList.toggle('hidden');
-        if (!dd.classList.contains('hidden')) {
-            document.getElementById('wardSearch').focus();
-        }
-    });
-
-    document.getElementById('wardSearch').addEventListener('input', (e) => {
-        buildWardList(e.target.value);
+        byId(key + 'Search').addEventListener('input', (e) => buildAreaList(key, e.target.value));
     });
 
     document.addEventListener('click', (e) => {
-        const provinceWrapper = document.getElementById('provinceBtn').closest('.relative');
-        if (!provinceWrapper.contains(e.target)) closeProvinceDropdown();
-        const districtWrapper = document.getElementById('districtBtn').closest('.relative');
-        if (!districtWrapper.contains(e.target)) closeDistrictDropdown();
-        const wardWrapper = document.getElementById('wardBtn').closest('.relative');
-        if (!wardWrapper.contains(e.target)) closeWardDropdown();
+        AREA_KEYS.filter(hasField).forEach(key => {
+            if (!byId(key + 'Btn').closest('.relative').contains(e.target)) closeArea(key);
+        });
     });
 
-    // Khi ngôn ngữ thay đổi, cập nhật province/district placeholder nếu chưa chọn
     document.addEventListener('languageChanged', () => {
-        const provinceValue = document.getElementById('province').value;
-        if (!provinceValue) {
-            document.getElementById('provinceBtnText').textContent = getProvincePlaceholder();
-        }
-        const districtValue = document.getElementById('district').value;
-        if (!districtValue) {
-            document.getElementById('districtBtnText').textContent = document.getElementById('i18n-select-district').textContent;
-        }
-        const wardValue = document.getElementById('precinct').value;
-        if (!wardValue) {
-            document.getElementById('wardBtnText').textContent = document.getElementById('i18n-select-ward').textContent;
-        }
-        buildProvinceList(document.getElementById('provinceSearch').value);
-        buildDistrictList(document.getElementById('districtSearch').value);
-        buildWardList(document.getElementById('wardSearch').value);
-        configureForm();
+        AREA_KEYS.filter(hasField).forEach(key => {
+            if (!byId(key).value) setAreaText(key, placeholder(key), false);
+            buildAreaList(key, byId(key + 'Search').value);
+        });
+        applyLabels();
+        document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(renderFieldError);
     });
 
     // ---- Form submit ----
-    document.getElementById('luckyDrawForm').addEventListener('submit', async (e) => {
+    const formEl = document.getElementById('luckyDrawForm');
+    // Sửa giá trị thì xoá lỗi của field đó
+    if (formEl) ['input', 'change'].forEach(type => formEl.addEventListener(type, (e) => {
+        const box = e.target.closest('[data-field]');
+        if (box && box.hasAttribute('data-reason')) setFieldError(box, null);
+    }));
+    if (formEl) formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const phone    = document.getElementById('phone').value.trim();
-        const name     = document.getElementById('name').value.trim();
-        const province = document.getElementById('province').value;
-        const district = document.getElementById('district').value;
-        const precinct = document.getElementById('precinct').value;
-        const code     = document.getElementById('code').value.trim();
-        const emoney   = document.getElementById('emoney').value;
-        const storeName = document.getElementById('storeName').value.trim();
-
-        if (!province && FIELD_CONFIG_MAP['province']?.isRequired !== 0) {
-            alert(document.getElementById('i18n-province-required').textContent);
+        const invalid = validateFields();
+        if (invalid) {
+            focusField(invalid);
             return;
         }
 
-        if (!district && FIELD_CONFIG_MAP['district']?.isRequired !== 0) {
-            alert(document.getElementById('i18n-district-required').textContent);
-            return;
-        }
-
-        if (!precinct && FIELD_CONFIG_MAP['precinct']?.isRequired !== 0) {
-            alert(document.getElementById('i18n-ward-required').textContent);
-            return;
-        }
-
-        // Collect non-default (isDefault=0) field values
-        const extraFields = FIELD_CONFIG.filter(f => (f.isDefault === 0 || f.isDefault == null) && f.isShow);
-        const extraData = extraFields.length > 0
-            ? extraFields.map(f => ({ field: f.field, value: (document.getElementById(`dyn_${f.field}`)?.value || '').trim() }))
-            : undefined;
+        const value = (id) => ((byId(id) && byId(id).value) || '').trim();
+        const payload = { phone: value('phone'), name: value('name'), code: value('code'), emoney: byId('emoney').value };
+        if (hasField('store')) payload.storeName = value('store');
+        if (hasField('storePhone')) payload.storePhone = value('storePhone');
+        AREA_KEYS.filter(hasField).forEach(key => { payload[key] = value(key); });
+        const custom = {};
+        FIELDS.forEach((f, i) => {
+            if (f.standard) return;
+            const el = byId('dyn_' + i);
+            const v = f.type === 'checkbox' ? el.checked : el.value.trim();
+            if (v !== '') custom[f.key] = v;
+        });
+        payload.fields = custom;
 
         setLoading(true);
 
         try {
-            const token = await new Promise((resolve, reject) => {
+            payload.recaptcha = await new Promise((resolve, reject) => {
                 grecaptcha.ready(() => {
                     grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'lucky_draw' })
                         .then(resolve).catch(reject);
@@ -794,14 +556,21 @@
             const res = await fetch('/lucky-draw/scan', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone, name, province, district, precinct, code, emoney, storeName, recaptcha: token, ...(extraData !== undefined ? { extraData } : {}) }),
+                body: JSON.stringify(payload),
             });
 
             const data = await res.json();
             if (!data.isError && data.code === 'SQ103') {
-                openOtpModal(phone);
+                openOtpModal(payload.phone);
             } else {
-                showModal(data);
+                // lỗi theo field từ server cũng hiện tại field; không xác định được field thì hiện hộp thoại
+                const box = data.code === 'SQ001' && data.data ? fieldBox(data.data.field) : null;
+                if (box) {
+                    setFieldError(box, data.data.reason === 'REQUIRED' ? 'REQUIRED' : 'OTHER');
+                    focusField(box);
+                } else {
+                    showModal(data);
+                }
             }
         } catch (err) {
             showModal({ statusCode: -1, message: document.getElementById('i18n-connection-error').textContent, data: null, isError: true });
@@ -824,12 +593,8 @@
     // ---- Modal ----
     function resetForm() {
         document.getElementById('luckyDrawForm').reset();
-        document.getElementById('province').value = '';
-        const provBtnText = document.getElementById('provinceBtnText');
-        provBtnText.textContent = getProvincePlaceholder();
-        provBtnText.classList.add('text-gray-400');
-        provBtnText.classList.remove('text-gray-800');
-        resetDistrict();
+        document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(box => setFieldError(box, null));
+        AREA_KEYS.forEach(resetArea);
     }
 
     function showModal(data) {
@@ -1021,15 +786,13 @@
     });
 
     // Init
-    buildProvinceList();
-    configureForm();
+    buildAreaList('province');
+    applyLabels();
 
-    // Khởi tạo province placeholder từ i18n (sau khi mainTranslation đã chạy)
+    // Khởi tạo placeholder từ i18n (sau khi mainTranslation đã chạy)
     document.addEventListener('DOMContentLoaded', () => {
-        const btn = document.getElementById('provinceBtnText');
-        if (btn && !document.getElementById('province').value) {
-            btn.textContent = getProvincePlaceholder();
-        }
+        AREA_KEYS.filter(hasField).forEach(key => { if (!byId(key).value) setAreaText(key, placeholder(key), false); });
+        applyLabels();
     });
 </script>
 

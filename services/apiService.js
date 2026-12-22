@@ -35,8 +35,8 @@ exports.getProvinces = async () => {
 return response.data?.data?.result || [];
 };
 
-exports.getLuckyDrawActive = async () => {
-  const response = await axios.get(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/active`);
+exports.getLuckyDrawActive = async (lang = "vi") => {
+  const response = await axios.get(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/active`, { params: { lang } });
   return response.data;
 };
 
