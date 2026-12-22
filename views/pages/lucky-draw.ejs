@@ -58,7 +58,7 @@
             <% } else { %>
 
             <!-- Form -->
-            <form id="luckyDrawForm" class="p-3 sm:p-4 space-y-2">
+            <form id="luckyDrawForm" class="p-3 sm:p-4 space-y-2" novalidate>
 
                 <!-- A-7.1: form dựng theo cấu hình chương trình (bật/tắt, bắt buộc, thứ tự, nhãn theo ngôn ngữ) -->
                 <% const inputClass = "w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"; %>
@@ -99,7 +99,7 @@
                     <% } else if (f.key === "store") { %>
                     <input id="store" name="storeName" type="text" maxlength="200" t="lucky-draw-store-placeholder" placeholder="VD: Cửa hàng ABC" class="<%= inputClass %>" <%= req %> />
                     <% } else if (f.key === "storePhone") { %>
-                    <input id="storePhone" name="storePhone" type="tel" maxlength="20" class="<%= inputClass %>" <%= req %> />
+                    <input id="storePhone" name="storePhone" type="tel" maxlength="20" t="lucky-draw-store-phone-placeholder" placeholder="VD: 012 345 678" class="<%= inputClass %>" <%= req %> />
                     <% } else if (f.type === "select") { %>
                     <select id="<%= inputId %>" data-custom="<%= i %>" class="<%= inputClass %>" <%= req %>>
                         <option value="">--</option>
@@ -112,6 +112,7 @@
                     <% } else { %>
                     <input id="<%= inputId %>" data-custom="<%= i %>" type="<%= f.type === "number" || f.type === "date" ? f.type : "text" %>" <%= f.type === "number" ? "step=any" : "maxlength=500" %> class="<%= inputClass %>" <%= req %> />
                     <% } %>
+                    <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
                 </div>
                 <% if (f.key === "code") { %>
                 <!-- Số nhận thưởng: luôn có, không thuộc cấu hình field -->
@@ -121,6 +122,7 @@
                     </label>
                     <input id="emoney" name="emoney" type="text" inputmode="tel" pattern="[+0-9 .\-]{8,20}" maxlength="20" autocomplete="off"
                         t="lucky-draw-emoney-placeholder" placeholder="VD: 1500" class="<%= inputClass %>" required />
+                    <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
                 </div>
                 <% } %>
                 <% }) %>
@@ -264,6 +266,7 @@
     </div>
 </div>
 
+<script src="/assets/js/lucky-draw-validate.js"></script>
 <script>
     const RECAPTCHA_SITE_KEY = '<%= recaptchaSiteKey %>';
 
@@ -274,9 +277,10 @@
     const AREA_I18N = { province: 'province', district: 'district', precinct: 'ward' };
     const hasField = (key) => FIELDS.some(f => f.standard && f.key === key);
     const FIELD_MESSAGES = {
-        vi: { REQUIRED: '{field} là bắt buộc.', OTHER: '{field}: Định dạng không chính xác.' },
-        en: { REQUIRED: '{field} is required.', OTHER: '{field}: invalid format.' },
-        kh: { REQUIRED: 'ត្រូវការ {field}។', OTHER: '{field}៖ ទម្រង់មិនត្រឹមត្រូវ។' },
+        vi: { REQUIRED: '{field} là bắt buộc.', OTHER: 'Định dạng không chính xác.' },
+        en: { REQUIRED: '{field} is required.', OTHER: 'Invalid format.' },
+        kh: { REQUIRED: 'ត្រូវការ {field}។', OTHER: 'ទម្រង់មិនត្រឹមត្រូវ។' },
+        lo: { REQUIRED: 'ຕ້ອງລະບຸ {field}.', OTHER: 'ຮູບແບບບໍ່ຖືກຕ້ອງ.' },
     };
 
     const CODE_MESSAGES = {
@@ -359,12 +363,50 @@
         });
     }
 
-    function fieldErrorMessage(detail) {
-        const f = detail && FIELDS.find(x => x.key === detail.field);
-        if (!f) return null;
+    // ---- Lỗi tại từng field (B.I-4.3 AC-08/E-4) ----
+    const fieldBox = (key) => Array.from(document.querySelectorAll('#luckyDrawForm [data-field]')).find(el => el.getAttribute('data-field') === key);
+    const fieldControl = (box) => box.querySelector('input[type="hidden"]') || box.querySelector('input, select, textarea');
+
+    function renderFieldError(box) {
+        const reason = box.getAttribute('data-reason');
+        const el = box.querySelector('[data-error]');
+        const f = FIELDS.find(x => x.key === box.getAttribute('data-field'));
+        const label = f ? fieldLabel(f) : box.querySelector('.field-label').textContent;
         const lang = localStorage.getItem('selectedLanguage') || 'vi';
         const m = FIELD_MESSAGES[lang] || FIELD_MESSAGES.en;
-        return (m[detail.reason] || m.OTHER).replace('{field}', () => fieldLabel(f));
+        el.textContent = reason ? (m[reason] || m.OTHER).replace('{field}', () => label) : '';
+        el.classList.toggle('hidden', !reason);
+    }
+
+    function setFieldError(box, reason) {
+        if (reason) box.setAttribute('data-reason', reason);
+        else box.removeAttribute('data-reason');
+        renderFieldError(box);
+    }
+
+    function focusField(box) {
+        const target = box.querySelector('button, input:not([type="hidden"]), select, textarea');
+        if (target) target.focus();
+        box.scrollIntoView({ block: 'center' });
+    }
+
+    // Kiểm toàn bộ form; trả field lỗi đầu tiên (hoặc undefined)
+    function validateFields() {
+        const boxes = Array.from(document.querySelectorAll('#luckyDrawForm [data-field]'));
+        boxes.forEach(box => {
+            const el = fieldControl(box);
+            const f = FIELDS.find(x => x.key === box.getAttribute('data-field'));
+            const area = el.type === 'hidden';
+            setFieldError(box, luckyFieldReason({
+                type: el.type,
+                required: area ? !!(f && f.required) : el.required,
+                value: el.value,
+                checked: el.checked,
+                badInput: !area && el.validity.badInput,
+                valid: area || el.validity.valid,
+            }));
+        });
+        return boxes.find(box => box.hasAttribute('data-reason'));
     }
 
     // ---- Tỉnh / Huyện / Xã (chỉ những cấp đang bật) ----
@@ -425,6 +467,7 @@
     function selectArea(key, name, areaCode) {
         byId(key).value = areaCode;
         setAreaText(key, name, true);
+        setFieldError(fieldBox(key), null);
         closeArea(key);
         const lower = AREA_KEYS.slice(AREA_KEYS.indexOf(key) + 1);
         lower.forEach(resetArea);
@@ -467,19 +510,23 @@
             buildAreaList(key, byId(key + 'Search').value);
         });
         applyLabels();
+        document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(renderFieldError);
     });
 
     // ---- Form submit ----
     const formEl = document.getElementById('luckyDrawForm');
+    // Sửa giá trị thì xoá lỗi của field đó
+    if (formEl) ['input', 'change'].forEach(type => formEl.addEventListener(type, (e) => {
+        const box = e.target.closest('[data-field]');
+        if (box && box.hasAttribute('data-reason')) setFieldError(box, null);
+    }));
     if (formEl) formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        for (const key of AREA_KEYS) {
-            const f = FIELDS.find(x => x.standard && x.key === key);
-            if (f && f.required && !byId(key).value) {
-                alert(fieldErrorMessage({ field: key, reason: 'REQUIRED' }));
-                return;
-            }
+        const invalid = validateFields();
+        if (invalid) {
+            focusField(invalid);
+            return;
         }
 
         const value = (id) => ((byId(id) && byId(id).value) || '').trim();
@@ -516,8 +563,14 @@
             if (!data.isError && data.code === 'SQ103') {
                 openOtpModal(payload.phone);
             } else {
-                const detail = data.code === 'SQ001' ? fieldErrorMessage(data.data) : null;
-                showModal(detail ? { ...data, code: null, message: detail } : data);
+                // lỗi theo field từ server cũng hiện tại field; không xác định được field thì hiện hộp thoại
+                const box = data.code === 'SQ001' && data.data ? fieldBox(data.data.field) : null;
+                if (box) {
+                    setFieldError(box, data.data.reason === 'REQUIRED' ? 'REQUIRED' : 'OTHER');
+                    focusField(box);
+                } else {
+                    showModal(data);
+                }
             }
         } catch (err) {
             showModal({ statusCode: -1, message: document.getElementById('i18n-connection-error').textContent, data: null, isError: true });
@@ -540,6 +593,7 @@
     // ---- Modal ----
     function resetForm() {
         document.getElementById('luckyDrawForm').reset();
+        document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(box => setFieldError(box, null));
         AREA_KEYS.forEach(resetArea);
     }
 

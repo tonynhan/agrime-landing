@@ -76,3 +76,31 @@ test("POST /scan chuyển storeName, storePhone, fields sang backend và trả n
   expect(res.body.data).toEqual({ field: "crop", reason: "REQUIRED" });
   expect(axios.post.mock.calls[0][1]).toMatchObject({ storeName: "S", storePhone: "012300104", fields: { crop: "Lúa" } });
 });
+
+test("lỗi hiện tại từng field: form novalidate, mỗi field có chỗ báo lỗi, không dùng alert", async () => {
+  const html = await page([...FIELDS, std("storePhone", "SĐT cửa hàng", { required: true })]);
+  expect(html).toMatch(/<form id="luckyDrawForm"[^>]*novalidate/);
+  expect(html.match(/<p class="field-error/g)).toHaveLength(order(html).length);
+  expect(html).not.toContain("alert(");
+  expect(html).toContain('src="/assets/js/lucky-draw-validate.js"');
+  expect(tag(html, "storePhone")).toContain('t="lucky-draw-store-phone-placeholder"');
+  expect(tag(html, "storePhone")).toContain('placeholder="VD: 012 345 678"');
+  for (const lang of ["vi", "en", "kh", "lo"]) expect(html).toContain(`        ${lang}: { REQUIRED:`);
+});
+
+test("khoá dịch placeholder SĐT cửa hàng có đủ vi/en/kh", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../public/assets/js/translations.js"), "utf8");
+  expect(src.match(/"lucky-draw-store-phone-placeholder"/g)).toHaveLength(3);
+});
+
+test.each([
+  [{ type: "text", required: true, value: "  " }, "REQUIRED"],
+  [{ type: "text", required: false, value: "" }, null],
+  [{ type: "checkbox", required: true, checked: false }, "REQUIRED"],
+  [{ type: "checkbox", required: true, checked: true }, null],
+  [{ type: "number", required: false, value: "", badInput: true }, "OTHER"],
+  [{ type: "text", required: true, value: "abc", valid: false }, "OTHER"],
+  [{ type: "hidden", required: true, value: "12", valid: true }, null],
+])("lý do lỗi %p -> %p", (input, reason) => {
+  expect(require("../public/assets/js/lucky-draw-validate").luckyFieldReason(input)).toBe(reason);
+});
