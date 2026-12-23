@@ -150,6 +150,7 @@ const translations = {
         "lucky-draw-store-placeholder": "VD: Cửa hàng ABC",
         "lucky-draw-store-phone-placeholder": "VD: 012 345 678",
         "lucky-draw-share-location": "Chia sẻ vị trí",
+        "lucky-draw-locating": "Đang lấy vị trí...",
         "lucky-draw-location-failed": "Không lấy được vị trí, vui lòng chọn địa chỉ.",
         "map-attribution-label": "Dữ liệu ranh giới hành chính:",
         "lucky-draw-recaptcha-notice": "Trang này được bảo vệ bởi reCAPTCHA.",
@@ -339,6 +340,7 @@ const translations = {
         "lucky-draw-store-placeholder": "E.g: ABC Store",
         "lucky-draw-store-phone-placeholder": "E.g: 012 345 678",
         "lucky-draw-share-location": "Share my location",
+        "lucky-draw-locating": "Getting your location...",
         "lucky-draw-location-failed": "Could not get your location, please select your address.",
         "map-attribution-label": "Administrative boundary data:",
         "lucky-draw-recaptcha-notice": "This site is protected by reCAPTCHA.",
@@ -527,6 +529,7 @@ const translations = {
         "lucky-draw-store-placeholder": "ឧ: ហាង ABC",
         "lucky-draw-store-phone-placeholder": "ឧ: 012 345 678",
         "lucky-draw-share-location": "ចែករំលែកទីតាំង",
+        "lucky-draw-locating": "កំពុងទាញយកទីតាំង...",
         "lucky-draw-location-failed": "មិនអាចទាញយកទីតាំងបានទេ សូមជ្រើសរើសអាសយដ្ឋាន។",
         "map-attribution-label": "ទិន្នន័យព្រំដែនរដ្ឋបាល៖",
         "lucky-draw-recaptcha-notice": "គេហទំព័រនេះត្រូវបានការពារដោយ reCAPTCHA។",
@@ -569,6 +572,7 @@ const translations = {
     // B.I-4.3: mới có khoá của "Chia sẻ vị trí"; khoá khác dự phòng EN -> KM
     lo: {
         "lucky-draw-share-location": "ແບ່ງປັນທີ່ຢູ່ຂອງຂ້ອຍ",
+        "lucky-draw-locating": "ກຳລັງດຶງທີ່ຕັ້ງ...",
         "lucky-draw-location-failed": "ບໍ່ສາມາດດຶງທີ່ຕັ້ງໄດ້, ກະລຸນາເລືອກທີ່ຢູ່.",
         "map-attribution-label": "ຂໍ້ມູນເຂດແດນການປົກຄອງ:",
     }
