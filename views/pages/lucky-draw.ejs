@@ -3,6 +3,8 @@
 
 <!-- Hidden i18n spans dùng cho JS động -->
 <span id="i18n-select-province" t="lucky-draw-select-province" class="hidden">Chọn tỉnh / thành phố</span>
+<span id="i18n-share-location" t="lucky-draw-share-location" class="hidden">Chia sẻ vị trí</span>
+<span id="i18n-locating" t="lucky-draw-locating" class="hidden">Đang lấy vị trí...</span>
 <span id="i18n-not-found" t="lucky-draw-not-found" class="hidden">Không tìm thấy</span>
 <span id="i18n-submit-btn" t="lucky-draw-submit-btn" class="hidden">Xác nhận tham gia</span>
 <span id="i18n-processing" t="lucky-draw-processing" class="hidden">Đang xử lý...</span>
@@ -69,7 +71,11 @@
                 <div>
                     <button type="button" id="shareLocationBtn"
                         class="w-full px-2.5 py-1.5 border border-[#007445] rounded-lg bg-white text-[#007445] text-sm font-semibold flex justify-center items-center gap-2 disabled:opacity-60">
-                        <i class="fas fa-map-marker-alt text-xs"></i>
+                        <i id="shareLocationIcon" class="fas fa-map-marker-alt text-xs"></i>
+                        <svg id="shareLocationSpinner" class="hidden animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                        </svg>
                         <span id="shareLocationText" t="lucky-draw-share-location">Chia sẻ vị trí</span>
                     </button>
                     <p id="locationHint" class="hidden text-amber-600 text-xs mt-0.5" aria-live="polite" t="lucky-draw-location-failed">Không lấy được vị trí, vui lòng chọn địa chỉ.</p>
@@ -453,7 +459,7 @@
             const li = document.createElement('li');
             li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
             li.textContent = a.name;
-            li.onclick = () => { areaPickVersion += 1; selectArea(key, a.name, a.areaCode); };
+            li.onclick = () => { areaPickVersion += 1; hideLocationHint(); selectArea(key, a.name, a.areaCode); };
             ul.appendChild(li);
         });
         if (!filtered.length) {
@@ -508,10 +514,19 @@
 
     // ---- Chia sẻ vị trí ----
     let areaPickVersion = 0;
+    function hideLocationHint() {
+        if (byId('locationHint')) byId('locationHint').classList.add('hidden');
+    }
+    function setLocating(on) {
+        byId('shareLocationBtn').disabled = on;
+        byId('shareLocationIcon').classList.toggle('hidden', on);
+        byId('shareLocationSpinner').classList.toggle('hidden', !on);
+        byId('shareLocationText').setAttribute('t', on ? 'lucky-draw-locating' : 'lucky-draw-share-location');
+        byId('shareLocationText').textContent = i18nText(on ? 'i18n-locating' : 'i18n-share-location');
+    }
     if (byId('shareLocationBtn')) byId('shareLocationBtn').addEventListener('click', async () => {
-        const btn = byId('shareLocationBtn');
-        btn.disabled = true;
-        byId('locationHint').classList.add('hidden');
+        setLocating(true);
+        hideLocationHint();
         try {
             const result = await luckyShareLocation({
                 geolocation: navigator.geolocation,
@@ -523,7 +538,7 @@
             });
             byId('locationHint').classList.toggle('hidden', result !== 'unavailable');
         } finally {
-            btn.disabled = false;
+            setLocating(false);
         }
     });
 
@@ -636,7 +651,7 @@
         document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(box => setFieldError(box, null));
         AREA_KEYS.forEach(resetArea);
         areaPickVersion += 1;
-        if (byId('locationHint')) byId('locationHint').classList.add('hidden');
+        hideLocationHint();
     }
 
     function showModal(data) {

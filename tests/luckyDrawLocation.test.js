@@ -35,7 +35,7 @@ describe("trang dự thưởng", () => {
 
   test("câu chữ mới đủ vi/en/kh/lo", () => {
     const src = read("public/assets/js/translations.js");
-    for (const key of ["lucky-draw-share-location", "lucky-draw-location-failed", "map-attribution-label"]) {
+    for (const key of ["lucky-draw-share-location", "lucky-draw-locating", "lucky-draw-location-failed", "map-attribution-label"]) {
       expect(src.match(new RegExp(`"${key}"`, "g"))).toHaveLength(4);
     }
   });
@@ -122,10 +122,35 @@ describe("tự điền phía trình duyệt", () => {
 
   test.each([
     ["429", reply({}, false)],
+    ["502", reply({ code: "UNAVAILABLE" }, false)],
     ["lỗi nghiệp vụ", reply({ statusCode: -1, isError: true })],
     ["mất mạng", jest.fn(async () => { throw new Error("offline"); })],
-  ])("%s -> im lặng", async (name, fetchFn) => {
-    expect(await run({ fetchFn })).toMatchObject({ result: "silent", chosen: [] });
+  ])("%s -> báo E-3, không chọn gì", async (name, fetchFn) => {
+    expect(await run({ fetchFn })).toMatchObject({ result: "unavailable", chosen: [] });
+  });
+
+  test.each([
+    ["định vị lỗi", (pick) => ({ getCurrentPosition: (ok, fail) => { pick(); fail({ code: 1 }); } }), reply({})],
+    ["gọi API lỗi", null, "throw"],
+  ])("khách đã tự chọn trong lúc chờ, %s -> không báo gì", async (name, geo, fetchFn) => {
+    let version = 0;
+    const pick = () => { version += 1; };
+    const result = await luckyShareLocation({
+      geolocation: geo ? geo(pick) : geolocation,
+      fetchFn: fetchFn === "throw" ? async () => { pick(); throw new Error("offline"); } : fetchFn,
+      keys: ["province"], list: () => catalog.province, select: jest.fn(), version: () => version,
+    });
+    expect(result).toBe("silent");
+  });
+
+  test("trình duyệt không gọi lại (bỏ qua hộp xin quyền): dừng chờ sau 10 giây", async () => {
+    jest.useFakeTimers();
+    const getCurrentPosition = jest.fn();
+    const promise = run({ geo: { getCurrentPosition } });
+    await jest.advanceTimersByTimeAsync(10000);
+    await expect(promise).resolves.toMatchObject({ result: "unavailable" });
+    expect(getCurrentPosition.mock.calls[0][2].timeout).toBe(5000);
+    jest.useRealTimers();
   });
 
   test("khách tự chọn trong lúc đang điền -> dừng, không ghi đè", async () => {

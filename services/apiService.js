@@ -81,7 +81,7 @@ exports.resendOtpLuckyDraw = async (data, ip) => {
 exports.reverseGeocode = async ({ lat, lng }, ip) => {
   const response = await axios.post(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/location/reverse`, { lat, lng }, {
     headers: forwardHeaders(ip),
-    timeout: 4000,
+    timeout: 3500,
   });
   return response.data;
 };
