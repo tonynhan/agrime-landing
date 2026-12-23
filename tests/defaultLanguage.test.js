@@ -73,7 +73,7 @@ describe("mainTranslation (client)", () => {
 
   test("mặc định 'kh' khi chưa chọn", () => {
     expect(loadTranslate({}).DEFAULT_LANGUAGE).toBe("kh");
-    expect(read("public/assets/js/mainTranslation.js")).toContain('localStorage.getItem("selectedLanguage") || DEFAULT_LANGUAGE');
+    expect(read("public/assets/js/mainTranslation.js")).toContain("normalizeLanguage(langFromUrl || savedLanguage)");
     expect(read("static-html/src/assets/js/mainTranslation.js")).toContain('localStorage.getItem("selectedLanguage") || "kh"');
   });
 
