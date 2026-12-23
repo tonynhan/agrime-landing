@@ -22,8 +22,11 @@ describe("trang dự thưởng", () => {
     const html = (await request(load([field("province"), field("district"), field("precinct")])).get("/lucky-draw").expect(200)).text;
     expect(html).toContain('id="shareLocationBtn"');
     expect(html).toContain('src="/assets/js/lucky-draw-location.js"');
-    expect(html).toContain("OpenStreetMap contributors");
-    expect(html).toContain("geoBoundaries");
+    // B.I-4.1 BG-5 (chốt 23/12): chỉ nguồn Campuchia, không còn nguồn Lào / OpenStreetMap (ODbL)
+    const attribution = html.match(/<p id="mapAttribution"[\s\S]*?<\/p>/)[0];
+    expect(attribution).toContain("geoBoundaries</a> (CC BY 4.0)");
+    expect(attribution).toContain("Open Development Cambodia (CC BY 4.0).");
+    for (const gone of ["Lao National", "OCHA", "CC BY 3.0 IGO", "OpenStreetMap", "openstreetmap.org", "ODbL"]) expect(attribution).not.toContain(gone);
     for (const [, s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) expect(() => new Function(s)).not.toThrow();
   });
 
