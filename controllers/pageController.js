@@ -23,11 +23,11 @@ exports.getProduct = async (req, res) => {
 exports.getProductDetails = async (req, res) => {
   try {
     const productId = parseInt(req.params.id); // Lấy ID từ URL và chuyển thành số
-    const selectedLanguage = req.query.lang || 'vi'; // Lấy ngôn ngữ từ query, mặc định là 'vi'
+    const selectedLanguage = req.query.lang || 'kh'; // A-8: khách chưa chọn ngôn ngữ => tiếng Khmer
 
     // Kiểm tra xem ngôn ngữ có hợp lệ không
     const validLanguages = ['vi', 'kh', 'en'];
-    const language = validLanguages.includes(selectedLanguage) ? selectedLanguage : 'vi';
+    const language = validLanguages.includes(selectedLanguage) ? selectedLanguage : 'kh';
 
     // Lấy danh sách sản phẩm theo ngôn ngữ
     const products = structuredProducts[language];
@@ -83,7 +83,10 @@ const DEFAULT_FIELDS = [
   ["precinct", "Phường / Xã"], ["code", "Mã QR trên bao phân"], ["store", "Tên cửa hàng"],
 ].map(([key, label]) => ({ key, label, standard: true, required: true, type: "text", labels: {}, options: [] }));
 
-const pageLang = (lang) => (lang === "kh" || lang === "km" ? "km" : ["vi", "en", "lo"].includes(lang) ? lang : "vi");
+// A-8: khách chưa chọn ngôn ngữ (không có ?lang) => tiếng Khmer
+const DEFAULT_PAGE_LANG = "km";
+const pageLang = (lang) => (lang === "kh" || lang === "km" ? "km" : ["vi", "en", "lo"].includes(lang) ? lang : DEFAULT_PAGE_LANG);
+exports.pageLang = pageLang;
 
 exports.getLuckyDraw = async (req, res) => {
   const lang = pageLang(req.query.lang);

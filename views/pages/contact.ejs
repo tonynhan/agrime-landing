@@ -303,7 +303,7 @@
     };
 
     function selectItem(type, name, code) {
-        const currentLanguage = localStorage.getItem("selectedLanguage") || "vi";
+        const currentLanguage = localStorage.getItem("selectedLanguage") || "kh";
         const span = document.getElementById(`selected${type.charAt(0).toUpperCase() + type.slice(1)}`).querySelector('span');
         span.textContent = name;
         span.classList.remove("text-gray-400");
@@ -338,7 +338,7 @@
     }
 
     function resetDropdowns(keepValues = false) {
-        const currentLanguage = localStorage.getItem("selectedLanguage") || "vi";
+        const currentLanguage = localStorage.getItem("selectedLanguage") || "kh";
 
         if (!keepValues) {
             selectedValues = {

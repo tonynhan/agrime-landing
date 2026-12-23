@@ -35,7 +35,7 @@ exports.getProvinces = async () => {
 return response.data?.data?.result || [];
 };
 
-exports.getLuckyDrawActive = async (lang = "vi") => {
+exports.getLuckyDrawActive = async (lang = "km") => { // A-8: mặc định tiếng Khmer
   const response = await axios.get(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/active`, { params: { lang } });
   return response.data;
 };
