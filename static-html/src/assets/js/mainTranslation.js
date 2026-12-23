@@ -1,10 +1,19 @@
 import translations from "./translations.js";
 
+// A-8: thiếu bản dịch -> EN -> KH
+function translate(lang, key) {
+    for (const l of [lang, "en", "kh"]) {
+        if (translations[l] && translations[l][key]) return translations[l][key];
+    }
+    return undefined;
+}
+
 function changeLanguage(lang) {
     document.querySelectorAll("[t]").forEach(element => {
         const key = element.getAttribute("t");
-        if (translations[lang] && translations[lang][key]) {
-            element.textContent = translations[lang][key];
+        const text = translate(lang, key);
+        if (text) {
+            element.textContent = text;
         }
     });
 

@@ -217,7 +217,7 @@
 </main>
 
 <script type="module">
-    import translations from '/assets/js/translations.js';
+    import { translate } from '/assets/js/mainTranslation.js'; // A-8: thiếu bản dịch -> EN -> KH
 
     const agents = [
         { id: "1", name: "អៀង ជ្រី", location: "ព្រៃឈរ", district: "Prey Chhor", province: "Kampong Cham" },
@@ -314,15 +314,15 @@
             fetchDistricts(name);
             selectedValues.district = { name: null, code: null };
             selectedValues.agent = { name: null, id: null };
-            document.getElementById("selectedDistrict").querySelector('span').textContent = translations[currentLanguage]["district"] || "Huyện";
+            document.getElementById("selectedDistrict").querySelector('span').textContent = translate(currentLanguage, "district") || "district";
             document.getElementById("selectedDistrict").querySelector('span').classList.add("text-gray-400");
-            document.getElementById("selectedAgent").querySelector('span').textContent = translations[currentLanguage]["agent-list"] || "Danh sách đại lý";
+            document.getElementById("selectedAgent").querySelector('span').textContent = translate(currentLanguage, "agent-list") || "agent-list";
             document.getElementById("selectedAgent").querySelector('span').classList.add("text-gray-400");
             fetchAgents(name, null);
         } else if (type === "district") {
             selectedValues.district = { name, code };
             selectedValues.agent = { name: null, id: null };
-            document.getElementById("selectedAgent").querySelector('span').textContent = translations[currentLanguage]["agent-list"] || "Danh sách đại lý";
+            document.getElementById("selectedAgent").querySelector('span').textContent = translate(currentLanguage, "agent-list") || "agent-list";
             document.getElementById("selectedAgent").querySelector('span').classList.add("text-gray-400");
             fetchAgents(selectedValues.province.name, name);
         } else if (type === "agent") {
@@ -356,7 +356,7 @@
                 span.textContent = selectedValues[type].name;
                 span.classList.remove("text-gray-400");
             } else {
-                span.textContent = translations[currentLanguage][placeholderKey] || placeholderKey;
+                span.textContent = translate(currentLanguage, placeholderKey) || placeholderKey;
                 span.classList.add("text-gray-400");
             }
         };

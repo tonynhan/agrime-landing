@@ -1,4 +1,5 @@
 const apiService = require("../services/apiService"); // Import đúng đường dẫn
+const i18n = require("../services/translations");
 const structuredProducts = require('../public/assets/js/fakeDataDeails');
 
 exports.getHome = async (req, res) => {
@@ -103,7 +104,9 @@ exports.getLuckyDraw = async (req, res) => {
     console.error("getLuckyDraw provinces error:", provincesResult.reason?.message);
   }
   res.render("pages/lucky-draw", {
-    title: "Quay Số May Mắn",
+    // A-8: tiêu đề theo bản dịch (khoá "lucky-draw"); trình duyệt dịch lại khi khách đổi ngôn ngữ (thuộc tính t)
+    title: i18n.translate(lang, "lucky-draw") || "Lucky Draw",
+    titleKey: "lucky-draw",
     recaptchaSiteKey: process.env.RECAPTCHA_SITE_KEY,
     provinces,
     backgroundImage,

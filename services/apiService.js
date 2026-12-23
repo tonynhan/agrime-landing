@@ -30,7 +30,7 @@ exports.fetchData = async (endpoint) => {
 exports.getProvinces = async () => {
   const response = await axios.get(`${LUCKY_DRAW_API_URL}/api/v1/areas`, {
     params: { country: "km", type: "C", size: 100, sortBy: "areaCode", sortOrder: "ASC" },
-    headers: { lang: "vi" },
+    headers: { lang: "km" }, // A-8: tên địa danh tiếng Khmer (mặc định khách chưa chọn ngôn ngữ)
   });
 return response.data?.data?.result || [];
 };
@@ -43,7 +43,7 @@ exports.getLuckyDrawActive = async (lang = "km") => { // A-8: mặc định ti�
 exports.getDistricts = async (parentCode) => {
   const response = await axios.get(`${LUCKY_DRAW_API_URL}/api/v1/areas`, {
     params: { country: "km", type: "D", size: 100, sortBy: "areaCode", sortOrder: "ASC", parentCode },
-    headers: { lang: "vi" },
+    headers: { lang: "km" }, // A-8: tên địa danh tiếng Khmer (mặc định khách chưa chọn ngôn ngữ)
   });
   return response.data?.data?.result || [];
 };
@@ -51,7 +51,7 @@ exports.getDistricts = async (parentCode) => {
 exports.getWards = async (parentCode) => {
   const response = await axios.get(`${LUCKY_DRAW_API_URL}/api/v1/areas`, {
     params: { country: "km", type: "P", size: 100, sortBy: "areaCode", sortOrder: "ASC", parentCode },
-    headers: { lang: "vi" },
+    headers: { lang: "km" }, // A-8: tên địa danh tiếng Khmer (mặc định khách chưa chọn ngôn ngữ)
   });
   return response.data?.data?.result || [];
 };

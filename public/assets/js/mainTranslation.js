@@ -3,6 +3,13 @@ import translations from "./translations.js";
 // A-8: khách chưa chọn ngôn ngữ => tiếng Khmer (mã "kh" trên landing). Thiếu bản dịch: ngôn ngữ khách -> EN -> KM.
 export const DEFAULT_LANGUAGE = "kh";
 const FALLBACK_LANGUAGES = ["en", "kh"];
+const LANGUAGES = ["vi", "en", "kh", "lo"];
+// Chuẩn hoá mã ngôn ngữ của landing: km -> kh, không phân biệt hoa thường; mã lạ/thiếu -> mặc định (kh)
+export function normalizeLanguage(lang) {
+    const s = String(lang || "").trim().toLowerCase();
+    const l = s === "km" ? "kh" : s;
+    return LANGUAGES.includes(l) ? l : DEFAULT_LANGUAGE;
+}
 export function translate(lang, key) {
     for (const l of [lang, ...FALLBACK_LANGUAGES]) {
         if (translations[l] && translations[l][key]) return translations[l][key];
@@ -13,8 +20,9 @@ export function translate(lang, key) {
 // Biến flag để kiểm soát việc tải lại trang
 let isLanguageChanging = false;
 
-function changeLanguage(lang) {
+function changeLanguage(rawLang) {
     if (isLanguageChanging) return;
+    const lang = normalizeLanguage(rawLang);
 
     // Cập nhật nội dung dựa trên translations
     document.querySelectorAll("[t]").forEach(element => {
@@ -111,8 +119,9 @@ function setupDropdown() {
 document.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
     const langFromUrl = urlParams.get("lang");
-    const savedLanguage = localStorage.getItem("selectedLanguage") || DEFAULT_LANGUAGE;
-    const initialLanguage = langFromUrl || savedLanguage;
+    const savedLanguage = localStorage.getItem("selectedLanguage");
+    // ?lang ưu tiên; chuẩn hoá (vd ?lang=km -> kh) trước khi dùng và lưu localStorage
+    const initialLanguage = normalizeLanguage(langFromUrl || savedLanguage);
 
     isLanguageChanging = false;
     changeLanguage(initialLanguage);
