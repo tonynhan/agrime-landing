@@ -1,5 +1,15 @@
 import translations from "./translations.js";
 
+// A-8: khách chưa chọn ngôn ngữ => tiếng Khmer (mã "kh" trên landing). Thiếu bản dịch: ngôn ngữ khách -> EN -> KM.
+export const DEFAULT_LANGUAGE = "kh";
+const FALLBACK_LANGUAGES = ["en", "kh"];
+export function translate(lang, key) {
+    for (const l of [lang, ...FALLBACK_LANGUAGES]) {
+        if (translations[l] && translations[l][key]) return translations[l][key];
+    }
+    return undefined;
+}
+
 // Biến flag để kiểm soát việc tải lại trang
 let isLanguageChanging = false;
 
@@ -9,11 +19,12 @@ function changeLanguage(lang) {
     // Cập nhật nội dung dựa trên translations
     document.querySelectorAll("[t]").forEach(element => {
         const key = element.getAttribute("t");
-        if (translations[lang] && translations[lang][key]) {
+        const text = translate(lang, key);
+        if (text) {
             if (element.tagName.toLowerCase() === "input" || element.tagName.toLowerCase() === "textarea") {
-                element.setAttribute("placeholder", translations[lang][key]);
+                element.setAttribute("placeholder", text);
             } else {
-                element.textContent = translations[lang][key];
+                element.textContent = text;
             }
         }
     });
@@ -100,7 +111,7 @@ function setupDropdown() {
 document.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
     const langFromUrl = urlParams.get("lang");
-    const savedLanguage = localStorage.getItem("selectedLanguage") || "vi";
+    const savedLanguage = localStorage.getItem("selectedLanguage") || DEFAULT_LANGUAGE;
     const initialLanguage = langFromUrl || savedLanguage;
 
     isLanguageChanging = false;

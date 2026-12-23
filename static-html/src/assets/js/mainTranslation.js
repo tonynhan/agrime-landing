@@ -26,7 +26,7 @@ function updateDropdownDisplay(lang) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const savedLanguage = localStorage.getItem("selectedLanguage") || "vi";
+    const savedLanguage = localStorage.getItem("selectedLanguage") || "kh";
     changeLanguage(savedLanguage);
 });
 

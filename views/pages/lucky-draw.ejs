@@ -342,13 +342,15 @@
 
     function getCodeMessage(code) {
         if (!code) return null;
-        const lang = localStorage.getItem('selectedLanguage') || 'vi';
-        return (CODE_MESSAGES[lang] && CODE_MESSAGES[lang][code]) || null;
+        const lang = localStorage.getItem('selectedLanguage') || 'kh';
+        // A-8: thiếu bản dịch => EN -> KM
+        for (const l of [lang, 'en', 'kh']) if (CODE_MESSAGES[l] && CODE_MESSAGES[l][code]) return CODE_MESSAGES[l][code];
+        return null;
     }
 
     // ---- Nhãn theo ngôn ngữ (dự phòng đã xử lý ở server: labels đủ 4 ngôn ngữ) ----
     function getLangKey() {
-        const lang = localStorage.getItem('selectedLanguage') || 'vi';
+        const lang = localStorage.getItem('selectedLanguage') || 'kh';
         return lang === 'kh' ? 'km' : lang;
     }
 
@@ -372,7 +374,7 @@
         const el = box.querySelector('[data-error]');
         const f = FIELDS.find(x => x.key === box.getAttribute('data-field'));
         const label = f ? fieldLabel(f) : box.querySelector('.field-label').textContent;
-        const lang = localStorage.getItem('selectedLanguage') || 'vi';
+        const lang = localStorage.getItem('selectedLanguage') || 'kh';
         const m = FIELD_MESSAGES[lang] || FIELD_MESSAGES.en;
         el.textContent = reason ? (m[reason] || m.OTHER).replace('{field}', () => label) : '';
         el.classList.toggle('hidden', !reason);
