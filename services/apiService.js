@@ -76,3 +76,12 @@ exports.resendOtpLuckyDraw = async (data, ip) => {
   });
   return response.data;
 };
+
+// B.I-4.3 BG-6: quy đổi toạ độ -> địa chỉ; chuyển IP khách để backend giới hạn đúng người
+exports.reverseGeocode = async ({ lat, lng }, ip) => {
+  const response = await axios.post(`${LUCKY_DRAW_API_URL}/api/v1/lucky-draw/location/reverse`, { lat, lng }, {
+    headers: forwardHeaders(ip),
+    timeout: 4000,
+  });
+  return response.data;
+};

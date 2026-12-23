@@ -117,6 +117,16 @@
         <!-- Copyright -->
         <div class="text-left py-6 border-t border-[#007445]">
             <p t="copyright" class="text Instr-[#003721] mb-0">Copyright 2025. © All rights reserved</p>
+            <% if (isLuckyDrawPage) { %>
+            <!-- Ghi công bắt buộc của dữ liệu ranh giới (backend: app/src/data/geo/NOTICE.md) -->
+            <p id="mapAttribution" class="text-xs text-[#003721] opacity-70 mt-2">
+                <span t="map-attribution-label">Dữ liệu ranh giới hành chính:</span>
+                <a href="https://www.geoboundaries.org" target="_blank" rel="noopener" class="underline">geoBoundaries</a> (CC BY 4.0);
+                Open Development Cambodia (CC BY 4.0);
+                Lao National Geographic Department &amp; OCHA (CC BY 3.0 IGO);
+                © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="underline">OpenStreetMap contributors</a> (ODbL).
+            </p>
+            <% } %>
         </div>
     </div>
 
