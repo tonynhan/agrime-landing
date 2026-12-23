@@ -64,6 +64,17 @@
                 <% const inputClass = "w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#007445] focus:border-transparent"; %>
                 <% const AREAS = { province: { key: "province", i18n: "province", text: "Chọn tỉnh / thành phố" }, district: { key: "district", i18n: "district", text: "Chọn quận / huyện" }, precinct: { key: "precinct", i18n: "ward", text: "Chọn phường / xã" } }; %>
                 <% fields.forEach((f, i) => { %>
+                <% if (f.standard && f.key === "province") { %>
+                <!-- B.I-4.3 BG-6 (LAND-BR11): tự điền địa chỉ từ vị trí; vẫn chọn/sửa tay được -->
+                <div>
+                    <button type="button" id="shareLocationBtn"
+                        class="w-full px-2.5 py-1.5 border border-[#007445] rounded-lg bg-white text-[#007445] text-sm font-semibold flex justify-center items-center gap-2 disabled:opacity-60">
+                        <i class="fas fa-map-marker-alt text-xs"></i>
+                        <span id="shareLocationText" t="lucky-draw-share-location">Chia sẻ vị trí</span>
+                    </button>
+                    <p id="locationHint" class="hidden text-amber-600 text-xs mt-0.5" aria-live="polite" t="lucky-draw-location-failed">Không lấy được vị trí, vui lòng chọn địa chỉ.</p>
+                </div>
+                <% } %>
                 <% const inputId = !f.standard ? "dyn_" + i : f.key === "fullName" ? "name" : f.key; %>
                 <% const req = f.required ? "required" : ""; %>
                 <div data-field="<%= f.key %>">
@@ -267,6 +278,7 @@
 </div>
 
 <script src="/assets/js/lucky-draw-validate.js"></script>
+<script src="/assets/js/lucky-draw-location.js"></script>
 <script>
     const RECAPTCHA_SITE_KEY = '<%= recaptchaSiteKey %>';
 
@@ -441,7 +453,7 @@
             const li = document.createElement('li');
             li.className = 'px-4 py-2.5 cursor-pointer hover:bg-[#F5FFEB] text-gray-700 text-sm';
             li.textContent = a.name;
-            li.onclick = () => selectArea(key, a.name, a.areaCode);
+            li.onclick = () => { areaPickVersion += 1; selectArea(key, a.name, a.areaCode); };
             ul.appendChild(li);
         });
         if (!filtered.length) {
@@ -466,6 +478,7 @@
         closeArea(key);
     }
 
+    // Trả promise tải danh mục cấp dưới (dùng khi tự điền từ vị trí)
     function selectArea(key, name, areaCode) {
         byId(key).value = areaCode;
         setAreaText(key, name, true);
@@ -473,21 +486,46 @@
         closeArea(key);
         const lower = AREA_KEYS.slice(AREA_KEYS.indexOf(key) + 1);
         lower.forEach(resetArea);
-        if (lower.length && hasField(lower[0])) fetchArea(lower[0], areaCode);
+        return lower.length && hasField(lower[0]) ? fetchArea(lower[0], areaCode) : Promise.resolve();
     }
 
     function fetchArea(key, parentCode) {
+        const parentKey = AREA_KEYS[AREA_KEYS.indexOf(key) - 1];
+        // Cấp cha đã đổi trong lúc chờ thì bỏ kết quả cũ
+        const stale = () => byId(parentKey) && byId(parentKey).value !== parentCode;
         setAreaText(key, 'Đang tải...', false);
-        fetch(`${AREA_API[key]}?parentCode=${encodeURIComponent(parentCode)}`)
+        return fetch(`${AREA_API[key]}?parentCode=${encodeURIComponent(parentCode)}`)
             .then(r => r.json())
             .then(data => {
+                if (stale()) return;
                 AREA_DATA[key] = data;
                 setAreaEnabled(key, true);
                 setAreaText(key, placeholder(key), false);
                 buildAreaList(key);
             })
-            .catch(() => { AREA_DATA[key] = []; setAreaText(key, placeholder(key), false); });
+            .catch(() => { if (stale()) return; AREA_DATA[key] = []; setAreaText(key, placeholder(key), false); });
     }
+
+    // ---- Chia sẻ vị trí ----
+    let areaPickVersion = 0;
+    if (byId('shareLocationBtn')) byId('shareLocationBtn').addEventListener('click', async () => {
+        const btn = byId('shareLocationBtn');
+        btn.disabled = true;
+        byId('locationHint').classList.add('hidden');
+        try {
+            const result = await luckyShareLocation({
+                geolocation: navigator.geolocation,
+                fetchFn: (url, options) => fetch(url, options),
+                keys: AREA_KEYS.filter(hasField),
+                list: (key) => AREA_DATA[key],
+                select: (key, item) => selectArea(key, item.name, item.areaCode),
+                version: () => areaPickVersion,
+            });
+            byId('locationHint').classList.toggle('hidden', result !== 'unavailable');
+        } finally {
+            btn.disabled = false;
+        }
+    });
 
     AREA_KEYS.filter(hasField).forEach(key => {
         byId(key + 'Btn').addEventListener('click', (e) => {
@@ -597,6 +635,8 @@
         document.getElementById('luckyDrawForm').reset();
         document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(box => setFieldError(box, null));
         AREA_KEYS.forEach(resetArea);
+        areaPickVersion += 1;
+        if (byId('locationHint')) byId('locationHint').classList.add('hidden');
     }
 
     function showModal(data) {

@@ -206,3 +206,15 @@ exports.postLuckyDrawResendOtp = async (req, res) => {
     res.status(500).json({ statusCode: -1, message: "Lỗi hệ thống, vui lòng thử lại.", data: null, isError: true });
   }
 };
+
+// B.I-4.3 BG-6: proxy cho "Chia sẻ vị trí". Lỗi nào cũng trả gọn để trang im lặng; KHÔNG log toạ độ.
+exports.postReverseGeocode = async (req, res) => {
+  const { lat, lng } = req.body || {};
+  try {
+    res.json(await apiService.reverseGeocode({ lat, lng }, req.ip));
+  } catch (error) {
+    const status = error?.response?.status;
+    console.error("Reverse geocode error:", status || error.code || "UNKNOWN");
+    res.status(status === 429 ? 429 : 502).json({ statusCode: -1, isError: true, code: status === 429 ? "RATE_LIMITED" : "UNAVAILABLE", data: null });
+  }
+};
