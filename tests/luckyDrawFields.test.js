@@ -121,3 +121,11 @@ test("missing consent never calls backend", async () => {
   await request(app).post("/lucky-draw/scan").send({ phone: "012300001", emoney: "012300001" }).expect(400);
   expect(axios.post).not.toHaveBeenCalled();
 });
+
+ test("mobile banner opens the fixed AgriMe route and has a direct store fallback", async () => {
+  const html = await page(FIELDS);
+  expect(html).toContain('id="openAgriMe" href="agrime://lucky-draw/register"');
+  expect(html).toContain('href="/download"');
+  expect(html).toContain("document.hidden");
+  expect(html).toContain("window.location.assign('/download')");
+});

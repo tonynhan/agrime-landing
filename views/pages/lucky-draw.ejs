@@ -206,9 +206,14 @@
             <p t="scan-qr-download" class="text-xs text-[#003721] opacity-70">Quét để tải app</p>
         </div>
         <!-- Mobile: nút -->
-        <div class="sm:hidden w-full">
-            <a href="/download"
+        <div class="sm:hidden w-full space-y-2">
+            <a id="openAgriMe" href="agrime://lucky-draw/register"
                 class="flex items-center justify-center gap-2 bg-[#007445] text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-[#005c35] transition-colors">
+                <i class="fas fa-mobile-alt"></i>
+                <span t="lucky-draw-open-app">Mở AgriMe</span>
+            </a>
+            <a href="/download"
+                class="flex items-center justify-center gap-2 border border-[#007445] text-[#007445] px-4 py-2 rounded-full text-sm font-semibold hover:bg-green-50 transition-colors">
                 <i class="fas fa-mobile-alt"></i>
                 <span t="download-app-btn">Tải ứng dụng ngay</span>
             </a>
@@ -607,6 +612,24 @@
         registrationTab.addEventListener('click', () => activate(false));
         termsTab.addEventListener('click', () => activate(true));
     }
+    // User-initiated app launch only. The app owns the exact registration route and role checks.
+    // Browser schemes cannot prove installation; redirect only if still visible, and keep the direct store link.
+    const openApp = byId('openAgriMe');
+    if (openApp) openApp.addEventListener('click', () => {
+        let fallback;
+        const stop = () => {
+            clearTimeout(fallback);
+            window.removeEventListener('pagehide', stop);
+            document.removeEventListener('visibilitychange', visibility);
+        };
+        const visibility = () => { if (document.hidden) stop(); };
+        window.addEventListener('pagehide', stop, { once: true });
+        document.addEventListener('visibilitychange', visibility);
+        fallback = setTimeout(() => {
+            stop();
+            if (!document.hidden) window.location.assign('/download');
+        }, 2500);
+    });
     // ---- Form submit ----
     const formEl = document.getElementById('luckyDrawForm');
     // Sửa giá trị thì xoá lỗi của field đó
