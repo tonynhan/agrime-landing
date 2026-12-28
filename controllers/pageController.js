@@ -89,6 +89,10 @@ const DEFAULT_PAGE_LANG = "km";
 const pageLang = (lang) => (lang === "kh" || lang === "km" ? "km" : ["vi", "en", "lo"].includes(lang) ? lang : DEFAULT_PAGE_LANG);
 exports.pageLang = pageLang;
 
+// Terms are untrusted CMS content: render text with EJS escaping; only allow HTTPS links.
+const plainTerms = (v) => typeof v === "string" ? v.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "").replace(/<\/?(?:p|div|li|h[1-6]|br)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, "").trim() : "";
+const safeTermsUrl = (v) => { try { const u = new URL(v); return u.protocol === "https:" ? u.href : null; } catch { return null; } };
+
 exports.getLuckyDraw = async (req, res) => {
   const lang = pageLang(req.query.lang);
   const [provincesResult, activeResult] = await Promise.allSettled([
@@ -112,6 +116,10 @@ exports.getLuckyDraw = async (req, res) => {
     backgroundImage,
     hasActiveProgram,
     fields,
+    termsText: plainTerms(activeData?.termsHtml),
+    termsUrl: safeTermsUrl(activeData?.termsUrl),
+    termsVersion: activeData?.termsVersion || "",
+    rewardChannels: Array.isArray(activeData?.rewardChannels) ? [...new Set(activeData.rewardChannels.filter(c => ["TOPUP", "EWALLET"].includes(c)))] : ["EWALLET"],
   });
 };
 
@@ -156,7 +164,13 @@ exports.WALLET_REGEX = WALLET_REGEX;
 
 exports.postLuckyDrawScan = async (req, res) => {
   try {
-    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData } = req.body;
+    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData, agreeTerms, termsVersion, rewardChannel } = req.body;
+    if (agreeTerms !== true || typeof termsVersion !== "string" || !/^[a-f0-9]{64}$/.test(termsVersion)) {
+      return res.status(400).json({ statusCode: -1, code: "SQ001", data: { field: "agreeTerms", reason: "REQUIRED" }, isError: true });
+    }
+    if (!["TOPUP", "EWALLET"].includes(rewardChannel)) {
+      return res.status(400).json({ statusCode: -1, code: "SQ001", data: { field: "rewardChannel", reason: "REQUIRED" }, isError: true });
+    }
     const walletNumber = normalizeWallet(emoney);
     if (typeof walletNumber !== "string" || !WALLET_REGEX.test(walletNumber)) {
       return res.status(400).json({ statusCode: -1, message: "Số ví không hợp lệ.", code: "VALIDATION", data: null, isError: true });
@@ -169,6 +183,7 @@ exports.postLuckyDrawScan = async (req, res) => {
       precinct,
       code,
       emoney: walletNumber,
+      agreeTerms, termsVersion, rewardChannel,
       storeName,
       storePhone,
       recaptcha,
@@ -177,7 +192,7 @@ exports.postLuckyDrawScan = async (req, res) => {
     }, req.ip);
     res.json(result);
   } catch (error) {
-    console.error("Lucky draw scan error:", error?.response?.data || error.message);
+    console.error("Lucky draw scan failed");
     const apiError = error?.response?.data;
     if (apiError) return res.status(error.response.status).json(apiError);
     res.status(500).json({ statusCode: -1, message: "Lỗi hệ thống, vui lòng thử lại.", data: null, isError: true });
