@@ -19,6 +19,7 @@ function loadApp(env = {}) {
 const validBody = {
   phone: "+85512300001", name: "Test", province: "P", district: "D", precinct: "W",
   code: "T1-OK-0100", emoney: "0123456789", storeName: "Shop", recaptcha: "tok",
+  agreeTerms: true, termsVersion: "a".repeat(64), rewardChannel: "EWALLET",
 };
 
 beforeEach(() => { saved = {}; for (const k of ENV_KEYS) saved[k] = process.env[k]; });
