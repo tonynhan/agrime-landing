@@ -15,7 +15,7 @@ function load(active) {
   axios.post.mockResolvedValue({ data: { statusCode: 1, isError: false, code: "SQ103" } });
   return require("../app");
 }
-const page = async (fields, query = "") => (await request(load(fields && { image: null, fields })).get(`/lucky-draw${query}`).expect(200)).text;
+const page = async (fields, query = "") => (await request(load(fields && { image: null, fields, termsHtml: "<p>Fixture terms</p>", termsVersion: "a".repeat(64), rewardChannels: ["TOPUP", "EWALLET"] })).get(`/lucky-draw${query}`).expect(200)).text;
 const order = (html) => [...html.matchAll(/data-field="([^"<%]+)"/g)].map((m) => m[1]);
 const tag = (html, id) => (html.match(new RegExp(`<(input|select|textarea)[^>]*id="${id}"[^>]*>`)) || [""])[0];
 
@@ -28,7 +28,7 @@ const FIELDS = [
 
 test("chỉ hiện field đang bật, đúng thứ tự, đúng loại và bắt buộc", async () => {
   const html = await page(FIELDS);
-  expect(order(html)).toEqual(["fullName", "phone", "crop", "code", "emoney", "store", "province", "area", "ok"]);
+  expect(order(html)).toEqual(["fullName", "phone", "crop", "code", "rewardChannel", "emoney", "store", "province", "area", "ok", "agreeTerms"]);
   for (const off of ["storePhone", "district", "precinct"]) expect(html).not.toContain(`id="${off}"`);
   expect(tag(html, "dyn_2")).toMatch(/^<select[^>]*required/);
   expect(html).toContain('<option value="Cà phê">Cà phê</option>');
@@ -53,7 +53,7 @@ test("nhãn do admin nhập không chèn được HTML/script", async () => {
 
 test("backend cũ không trả fields: giữ form trước đây", async () => {
   const html = (await request(load({ image: null, extraData: [] })).get("/lucky-draw").expect(200)).text;
-  expect(order(html)).toEqual(["phone", "fullName", "province", "district", "precinct", "code", "emoney", "store"]);
+  expect(order(html)).toEqual(["phone", "fullName", "province", "district", "precinct", "code", "rewardChannel", "emoney", "store", "agreeTerms"]);
 });
 
 test("không có chương trình: không dựng form", async () => {
@@ -71,10 +71,10 @@ test("script nhúng trong trang đúng cú pháp", async () => {
 test("POST /scan chuyển storeName, storePhone, fields sang backend và trả nguyên lỗi field", async () => {
   const app = load(null);
   axios.post.mockResolvedValue({ data: { statusCode: -1, isError: true, code: "SQ001", data: { field: "crop", reason: "REQUIRED" } } });
-  const body = { phone: "012300001", name: "A", code: "T1-OK-1", emoney: "012300001", storeName: "S", storePhone: "012300104", fields: { crop: "Lúa" }, recaptcha: "t" };
+  const body = { phone: "012300001", name: "A", code: "T1-OK-1", emoney: "012300001", storeName: "S", storePhone: "012300104", fields: { crop: "Lúa" }, recaptcha: "t", agreeTerms: true, termsVersion: "a".repeat(64), rewardChannel: "TOPUP" };
   const res = await request(app).post("/lucky-draw/scan").send(body).expect(200);
   expect(res.body.data).toEqual({ field: "crop", reason: "REQUIRED" });
-  expect(axios.post.mock.calls[0][1]).toMatchObject({ storeName: "S", storePhone: "012300104", fields: { crop: "Lúa" } });
+  expect(axios.post.mock.calls[0][1]).toMatchObject({ storeName: "S", storePhone: "012300104", fields: { crop: "Lúa" }, agreeTerms: true, termsVersion: "a".repeat(64), rewardChannel: "TOPUP" });
 });
 
 test("lỗi hiện tại từng field: form novalidate, mỗi field có chỗ báo lỗi, không dùng alert", async () => {
@@ -105,6 +105,24 @@ test.each([
   expect(require("../public/assets/js/lucky-draw-validate").luckyFieldReason(input)).toBe(reason);
 });
 
+ test("consent and reward channel are present; unsafe terms links are not rendered", async () => {
+  const html = await page(FIELDS);
+  expect(html).toContain('id="termsPanel"');
+  expect(html).toContain("Fixture terms");
+  expect(tag(html, "agreeTerms")).toContain("required");
+  expect(html).toContain('value="TOPUP"');
+  const evil = await request(load({ fields: FIELDS, termsHtml: "<script>evil()</script>", termsUrl: "javascript:evil()", termsVersion: "a".repeat(64), rewardChannels: ["TOPUP"] })).get("/lucky-draw").expect(200);
+  expect(evil.text).not.toContain("evil()");
+  expect(evil.text).not.toContain('value="EWALLET"');
+  expect(tag(evil.text, "agreeTerms")).toContain("disabled");
+});
+test("missing consent never calls backend", async () => {
+  const app = load(null);
+  await request(app).post("/lucky-draw/scan").send({ phone: "012300001", emoney: "012300001" }).expect(400);
+  expect(axios.post).not.toHaveBeenCalled();
+});
+
+
 
 
 test("mobile app banner uses real platform download route and leaves QR form intact", async () => {
@@ -116,3 +134,4 @@ test("mobile app banner uses real platform download route and leaves QR form int
   expect(html).toContain('class="agrime-lucky-page"');
   expect(html).toContain('id="luckyDrawForm"');
 });
+

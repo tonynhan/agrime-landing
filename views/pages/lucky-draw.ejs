@@ -59,6 +59,16 @@
             </div>
             <% } else { %>
 
+            <div class="flex border-b border-green-200" role="tablist" aria-label="Lucky draw">
+                <button type="button" id="registrationTab" role="tab" aria-selected="true" aria-controls="registrationPanel" class="flex-1 p-3 text-[#007445] font-semibold" t="lucky-draw-registration">Tham gia</button>
+                <button type="button" id="termsTab" role="tab" aria-selected="false" aria-controls="termsPanel" class="flex-1 p-3 text-[#007445]" t="lucky-draw-program-terms">Thể lệ chương trình</button>
+            </div>
+            <section id="termsPanel" role="tabpanel" aria-labelledby="termsTab" hidden class="p-4 text-sm text-gray-700">
+                <% if (termsText) { %><div class="whitespace-pre-wrap break-words"><%= termsText %></div><% } %>
+                <% if (termsUrl) { %><a href="<%= termsUrl %>" target="_blank" rel="noopener noreferrer" class="block mt-3 text-[#007445] underline" t="lucky-draw-view-terms">Xem thể lệ đầy đủ</a><% } %>
+                <% if (!termsText && !termsUrl) { %><p t="lucky-draw-terms-unavailable">Thể lệ chưa được công bố.</p><% } %>
+            </section>
+            <section id="registrationPanel" role="tabpanel" aria-labelledby="registrationTab">
             <!-- Form -->
             <form id="luckyDrawForm" class="p-3 sm:p-4 space-y-2" novalidate>
 
@@ -133,6 +143,13 @@
                 </div>
                 <% if (f.key === "code") { %>
                 <!-- Số nhận thưởng: luôn có, không thuộc cấu hình field -->
+                <div data-field="rewardChannel">
+                    <label for="rewardChannel" class="block text-xs font-semibold text-[#003721] mb-0.5"><span class="field-label" t="lucky-draw-reward-channel">Kênh nhận thưởng</span> <span class="required-mark text-red-500">*</span></label>
+                    <select id="rewardChannel" name="rewardChannel" class="<%= inputClass %>" required>
+                        <% rewardChannels.forEach(c => { %><option value="<%= c %>" t="<%= c === "TOPUP" ? "lucky-draw-reward-topup" : "lucky-draw-reward-wallet" %>"><%= c === "TOPUP" ? "Nạp tiền điện thoại" : "Ví điện tử" %></option><% }) %>
+                    </select>
+                    <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
+                </div>
                 <div data-field="emoney">
                     <label class="block text-xs font-semibold text-[#003721] mb-0.5">
                         <span class="field-label" t="lucky-draw-emoney-label">Số Emoney</span> <span class="required-mark text-red-500">*</span>
@@ -144,6 +161,14 @@
                 <% } %>
                 <% }) %>
 
+                <div data-field="agreeTerms">
+                    <label for="agreeTerms" class="flex items-center gap-2 text-xs text-[#003721]">
+                        <input id="agreeTerms" name="agreeTerms" type="checkbox" required class="h-4 w-4 accent-[#007445]" <%= termsVersion && (termsText || termsUrl) ? "" : "disabled" %> />
+                        <span class="field-label" t="lucky-draw-agree-terms">Tôi đã đọc và đồng ý với thể lệ chương trình</span>
+                    </label>
+                    <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
+                    <% if (!termsVersion || (!termsText && !termsUrl)) { %><p class="text-xs text-amber-700" t="lucky-draw-terms-unavailable">Thể lệ chưa được công bố.</p><% } %>
+                </div>
                 <!-- reCAPTCHA notice -->
                 <p class="text-xs text-gray-400 text-center">
                     <span t="lucky-draw-recaptcha-notice">Trang này được bảo vệ bởi reCAPTCHA.</span>
@@ -153,7 +178,7 @@
                 </p>
 
                 <!-- Submit -->
-                <button type="submit" id="submitBtn"
+                <button type="submit" id="submitBtn" <%= termsVersion && (termsText || termsUrl) && rewardChannels.length ? "" : "disabled" %>
                     class="w-full bg-[#037644] text-white py-2 px-5 rounded-full font-semibold text-sm hover:bg-[#025c36] active:bg-[#025c36] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                     <span id="submitBtnText" t="lucky-draw-submit-btn">Xác nhận tham gia</span>
                     <svg id="submitSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -162,6 +187,7 @@
                     </svg>
                 </button>
             </form>
+            </section>
             <% } %>
         </div>
     </div>
@@ -290,6 +316,7 @@
 
     // Nhúng JSON an toàn: nhãn do admin nhập không được thoát khỏi thẻ script
     const PROVINCES = <%- JSON.stringify(provinces || []).replace(/</g, "\\u003c") %>;
+    const TERMS_VERSION = <%- JSON.stringify(termsVersion || "").replace(/</g, "\\u003c") %>;
     const FIELDS = <%- JSON.stringify(fields || []).replace(/</g, "\\u003c") %>;
     const AREA_KEYS = ['province', 'district', 'precinct'];
     const AREA_I18N = { province: 'province', district: 'district', precinct: 'ward' };
@@ -568,6 +595,18 @@
         document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(renderFieldError);
     });
 
+    const registrationTab = byId('registrationTab');
+    const termsTab = byId('termsTab');
+    if (registrationTab && termsTab) {
+        const activate = (terms) => {
+            byId('termsPanel').hidden = !terms;
+            byId('registrationPanel').hidden = terms;
+            termsTab.setAttribute('aria-selected', String(terms));
+            registrationTab.setAttribute('aria-selected', String(!terms));
+        };
+        registrationTab.addEventListener('click', () => activate(false));
+        termsTab.addEventListener('click', () => activate(true));
+    }
     // ---- Form submit ----
     const formEl = document.getElementById('luckyDrawForm');
     // Sửa giá trị thì xoá lỗi của field đó
@@ -578,6 +617,7 @@
     if (formEl) formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
 
+        if (byId('submitBtn').disabled || !TERMS_VERSION) return;
         const invalid = validateFields();
         if (invalid) {
             focusField(invalid);
@@ -585,7 +625,7 @@
         }
 
         const value = (id) => ((byId(id) && byId(id).value) || '').trim();
-        const payload = { phone: value('phone'), name: value('name'), code: value('code'), emoney: byId('emoney').value };
+        const payload = { phone: value('phone'), name: value('name'), code: value('code'), emoney: value('emoney'), rewardChannel: value('rewardChannel'), agreeTerms: byId('agreeTerms').checked, termsVersion: TERMS_VERSION };
         if (hasField('store')) payload.storeName = value('store');
         if (hasField('storePhone')) payload.storePhone = value('storePhone');
         AREA_KEYS.filter(hasField).forEach(key => { payload[key] = value(key); });
@@ -867,4 +907,5 @@
         });
     });
 </script>
+
 
