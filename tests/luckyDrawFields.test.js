@@ -122,10 +122,16 @@ test("missing consent never calls backend", async () => {
   expect(axios.post).not.toHaveBeenCalled();
 });
 
- test("mobile banner opens the fixed AgriMe route and has a direct store fallback", async () => {
+
+
+
+test("mobile app banner uses real platform download route and leaves QR form intact", async () => {
   const html = await page(FIELDS);
-  expect(html).toContain('id="openAgriMe" href="agrime://lucky-draw/register"');
-  expect(html).toContain('href="/download"');
-  expect(html).toContain("document.hidden");
-  expect(html).toContain("window.location.assign('/download')");
+  expect(html).toContain('id="agrime-app-promo"');
+  expect(html).toContain('class="agrime-app-promo-link" href="/download"');
+  expect(html).toContain('id="agrime-app-promo-close"');
+  expect(html).toContain('src="/assets/js/app-promo.js"');
+  expect(html).toContain('class="agrime-lucky-page"');
+  expect(html).toContain('id="luckyDrawForm"');
 });
+
