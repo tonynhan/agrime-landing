@@ -104,3 +104,15 @@ test.each([
 ])("lý do lỗi %p -> %p", (input, reason) => {
   expect(require("../public/assets/js/lucky-draw-validate").luckyFieldReason(input)).toBe(reason);
 });
+
+
+
+test("mobile app banner uses real platform download route and leaves QR form intact", async () => {
+  const html = await page(FIELDS);
+  expect(html).toContain('id="agrime-app-promo"');
+  expect(html).toContain('class="agrime-app-promo-link" href="/download"');
+  expect(html).toContain('id="agrime-app-promo-close"');
+  expect(html).toContain('src="/assets/js/app-promo.js"');
+  expect(html).toContain('class="agrime-lucky-page"');
+  expect(html).toContain('id="luckyDrawForm"');
+});
