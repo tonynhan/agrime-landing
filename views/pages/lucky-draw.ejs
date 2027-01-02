@@ -169,6 +169,12 @@
                     <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
                     <% if (!termsVersion || (!termsText && !termsUrl)) { %><p class="text-xs text-amber-700" t="lucky-draw-terms-unavailable">Thể lệ chưa được công bố.</p><% } %>
                 </div>
+                <% if (typeof marketingConsent !== 'undefined' && marketingConsent && marketingConsent.version && marketingConsent.label) { %>
+                <label for="marketingConsent" class="flex items-start gap-3 rounded-xl border border-green-100 p-3 text-sm text-[#003721]">
+                    <input id="marketingConsent" type="checkbox" class="h-5 w-5 shrink-0 accent-[#007445]" data-version="<%= marketingConsent.version %>" />
+                    <span><%= marketingConsent.label %></span>
+                </label>
+                <% } %>
                 <!-- reCAPTCHA notice -->
                 <p class="text-xs text-gray-400 text-center">
                     <span t="lucky-draw-recaptcha-notice">Trang này được bảo vệ bởi reCAPTCHA.</span>
@@ -639,6 +645,11 @@
 
         const value = (id) => ((byId(id) && byId(id).value) || '').trim();
         const payload = { phone: value('phone'), name: value('name'), code: value('code'), emoney: value('emoney'), rewardChannel: value('rewardChannel'), agreeTerms: byId('agreeTerms').checked, termsVersion: TERMS_VERSION };
+        const marketing = byId('marketingConsent');
+        if (marketing) {
+            payload.marketingConsent = marketing.checked;
+            payload.marketingConsentVersion = marketing.dataset.version;
+        }
         if (hasField('store')) payload.storeName = value('store');
         if (hasField('storePhone')) payload.storePhone = value('storePhone');
         AREA_KEYS.filter(hasField).forEach(key => { payload[key] = value(key); });

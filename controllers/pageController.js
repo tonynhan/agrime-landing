@@ -119,6 +119,7 @@ exports.getLuckyDraw = async (req, res) => {
     termsText: plainTerms(activeData?.termsHtml),
     termsUrl: safeTermsUrl(activeData?.termsUrl),
     termsVersion: activeData?.termsVersion || "",
+    marketingConsent: activeData?.marketingConsent || null,
     rewardChannels: Array.isArray(activeData?.rewardChannels) ? [...new Set(activeData.rewardChannels.filter(c => ["TOPUP", "EWALLET"].includes(c)))] : ["EWALLET"],
   });
 };
@@ -164,7 +165,7 @@ exports.WALLET_REGEX = WALLET_REGEX;
 
 exports.postLuckyDrawScan = async (req, res) => {
   try {
-    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData, agreeTerms, termsVersion, rewardChannel, lat, lng } = req.body;
+    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData, agreeTerms, termsVersion, rewardChannel, lat, lng, marketingConsent, marketingConsentVersion } = req.body;
     if (agreeTerms !== true || typeof termsVersion !== "string" || !/^[a-f0-9]{64}$/.test(termsVersion)) {
       return res.status(400).json({ statusCode: -1, code: "SQ001", data: { field: "agreeTerms", reason: "REQUIRED" }, isError: true });
     }
@@ -183,7 +184,7 @@ exports.postLuckyDrawScan = async (req, res) => {
       precinct,
       code,
       emoney: walletNumber,
-      agreeTerms, termsVersion, rewardChannel, lat, lng,
+      agreeTerms, termsVersion, rewardChannel, lat, lng, marketingConsent, marketingConsentVersion,
       storeName,
       storePhone,
       recaptcha,
