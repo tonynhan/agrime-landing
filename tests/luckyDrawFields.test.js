@@ -168,3 +168,22 @@ test.each([true,false])("explicit marketing choice %s forwarded", async decision
   await request(app).post("/lucky-draw/scan").send({phone:"012300001",name:"A",code:"T1-OK-1",emoney:"012300001",recaptcha:"t",agreeTerms:true,termsVersion:"a".repeat(64),rewardChannel:"TOPUP",marketingConsent:decision,marketingConsentVersion:"m1"}).expect(200);
   expect(axios.post.mock.calls[0][1]).toMatchObject({marketingConsent:decision,marketingConsentVersion:"m1"});
 });
+
+test("no active program: entrance notice can be dismissed even without form or region controls", async () => {
+  const html = await page(null);
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes("const RECAPTCHA_SITE_KEY"));
+  const elements = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,{hidden:false,addEventListener(event,cb){this[event]=cb;}}]));
+  const document = {getElementById:id=>elements.get(id)||null,addEventListener(){},querySelectorAll(){return [];}};
+  require("vm").runInNewContext(script,{document,localStorage:{getItem(){return null;}}});
+  expect(elements.get("privacyNotice").hidden).toBe(false);
+  elements.get("privacyEssential").click();
+  expect(elements.get("privacyNotice").hidden).toBe(true);
+});
+test("marketing decisions are per participant and not restored from browser session", async () => {
+  const html=(await request(load({fields:FIELDS,termsVersion:"a".repeat(64),marketingConsent:{label:"Optional",version:"m1"}})).get("/lucky-draw").expect(200)).text;
+  const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes("const RECAPTCHA_SITE_KEY"));
+  expect(script).not.toContain("sessionStorage");
+  expect(script).toContain("privacyPhone !== payload.phone");
+  expect(script).toContain("function resetForm() {\n        clearPrivacyChoice();");
+  expect(script).toContain("function openOtpModal(phone) {\n        if (notice) notice.hidden = true;");
+});

@@ -112,6 +112,7 @@ exports.getLuckyDraw = async (req, res) => {
     console.error("getLuckyDraw provinces error:", provincesResult.reason?.message);
   }
   res.set("Referrer-Policy", "no-referrer");
+  res.set("Cache-Control", "no-store");
   res.render("pages/lucky-draw", {
     // A-8: tiêu đề theo bản dịch (khoá "lucky-draw"); trình duyệt dịch lại khi khách đổi ngôn ngữ (thuộc tính t)
     title: i18n.translate(lang, "lucky-draw") || "Lucky Draw",

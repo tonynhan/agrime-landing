@@ -37,7 +37,7 @@
 </div>
 
 <style>
-    .agrime-privacy { position:fixed; right:20px; bottom:20px; z-index:70; width:min(440px,calc(100vw - 32px)); border:1px solid #d4e5d2; box-sizing:border-box; border-radius:18px; background:#fff; box-shadow:0 12px 38px #183a2829; padding:18px; color:#19352a; display:flex; gap:12px; }
+    .agrime-privacy { position:fixed; right:20px; bottom:20px; z-index:45; width:min(440px,calc(100vw - 32px)); border:1px solid #d4e5d2; box-sizing:border-box; border-radius:18px; background:#fff; box-shadow:0 12px 38px #183a2829; padding:18px; color:#19352a; display:flex; gap:12px; }
     .agrime-privacy[hidden] { display:none; }
     .agrime-privacy-icon { width:40px; height:40px; flex:0 0 40px; border-radius:12px; background:#e8f3e6; color:#27762c; display:grid; place-items:center; }
     .agrime-privacy-copy { flex:1; min-width:0; }
@@ -357,7 +357,7 @@
     const INITIAL_PAGE_LANG = <%- JSON.stringify(typeof pageLanguage !== 'undefined' ? pageLanguage : 'km').replace(/</g, "\\u003c") %>;
     const AREA_KEYS = ['province', 'district', 'precinct'];
     const AREA_I18N = { province: 'province', district: 'district', precinct: 'ward' };
-    const hasField = (key) => FIELDS.some(f => f.standard && f.key === key);
+    const hasField = (key) => Boolean(document.getElementById('luckyDrawForm')) && FIELDS.some(f => f.standard && f.key === key);
     const FIELD_MESSAGES = {
         vi: { REQUIRED: '{field} là bắt buộc.', OTHER: 'Định dạng không chính xác.' },
         en: { REQUIRED: '{field} is required.', OTHER: 'Invalid format.' },
@@ -637,9 +637,15 @@
         en:{title:'Your privacy choices',body:'AgriMe collects information needed to register entries and deliver rewards. Sharing data for marketing is optional.',essential:'Essential data only',ack:'Got it',marketing:'Allow marketing',settings:'Privacy choices',policy:'Privacy policy',mapped:'Filled from QR code',other:'Enter another code'},
         km:{title:'ជម្រើសឯកជនភាពរបស់អ្នក',body:'AgriMe ប្រមូលព័ត៌មានចាំបាច់សម្រាប់ចុះឈ្មោះ និងផ្តល់រង្វាន់។ ការចែករំលែកទិន្នន័យសម្រាប់ទីផ្សារជាជម្រើស។',essential:'តែទិន្នន័យចាំបាច់',ack:'បានយល់',marketing:'យល់ព្រមសម្រាប់ទីផ្សារ',settings:'ជម្រើសឯកជនភាព',policy:'គោលការណ៍ឯកជនភាព',mapped:'បានបញ្ចូលពីលេខកូដ QR',other:'បញ្ចូលលេខកូដផ្សេង'}
     };
-    const privacyStorageKey = 'agrime-lucky-draw-privacy:' + (MARKETING?.version || 'essential-notice-v1');
+    // Consent belongs to one participant/attempt, never the browser session.
     let privacyDecision = null;
+    let privacyPhone = '';
     const notice = byId('privacyNotice');
+    function clearPrivacyChoice() {
+        privacyDecision = null;
+        privacyPhone = '';
+        if (notice) notice.hidden = false;
+    }
     function privacyLanguage() {
         let lang = INITIAL_PAGE_LANG;
         try { const pref=localStorage.getItem('selectedLanguage'); if(pref) lang=pref==='kh'?'km':pref; } catch (_) {}
@@ -652,23 +658,22 @@
     }
     function choosePrivacy(decision) {
         if (decision === true && !MARKETING) return;
-        privacyDecision = { decision: MARKETING ? decision : null, acknowledged: true, version: MARKETING?.version || null };
-        try { sessionStorage.setItem(privacyStorageKey, JSON.stringify(privacyDecision)); } catch (_) {}
+        privacyDecision = { decision: MARKETING ? decision : null, version: MARKETING?.version || null };
+        privacyPhone = (byId('phone')?.value || '').trim();
         if (notice) notice.hidden = true;
     }
-    try {
-        const saved = JSON.parse(sessionStorage.getItem(privacyStorageKey) || 'null');
-        if (saved?.acknowledged === true && ((MARKETING && saved.version === MARKETING.version && typeof saved.decision === 'boolean') || (!MARKETING && saved.decision === null && saved.version === null))) {
-            privacyDecision = saved;
-            if (notice) notice.hidden = true;
-        }
-    } catch (_) {}
     byId('privacyEssential')?.addEventListener('click', () => choosePrivacy(false));
     byId('privacyMarketing')?.addEventListener('click', () => choosePrivacy(true));
-    byId('privacySettings')?.addEventListener('click', () => { if (notice) { notice.hidden = false; byId('privacyEssential')?.focus({preventScroll:true}); } });
+    byId('privacySettings')?.addEventListener('click', () => { clearPrivacyChoice(); byId('privacyEssential')?.focus({preventScroll:true}); });
+    byId('phone')?.addEventListener('change', () => {
+        const phone = byId('phone').value.trim();
+        if (privacyDecision && privacyPhone && privacyPhone !== phone) clearPrivacyChoice();
+        else if (privacyDecision) privacyPhone = phone;
+    });
     document.addEventListener('languageChanged', localizePrivacy);
     localizePrivacy();
     function releaseMappedQr() {
+        clearPrivacyChoice();
         const code = byId('code');
         if (code) { code.readOnly=false; code.value=''; code.defaultValue=''; }
         if (byId('prefilledCodeHint')) byId('prefilledCodeHint').hidden=true;
@@ -721,6 +726,7 @@
 
         const value = (id) => ((byId(id) && byId(id).value) || '').trim();
         const payload = { phone: value('phone'), name: value('name'), code: value('code'), emoney: value('emoney'), rewardChannel: value('rewardChannel'), agreeTerms: byId('agreeTerms').checked, termsVersion: TERMS_VERSION };
+        if (privacyDecision && privacyPhone && privacyPhone !== payload.phone) clearPrivacyChoice();
         if (MARKETING && privacyDecision?.version === MARKETING.version && typeof privacyDecision.decision === 'boolean') {
             payload.marketingConsent = privacyDecision.decision;
             payload.marketingConsentVersion = MARKETING.version;
@@ -787,6 +793,7 @@
 
     // ---- Modal ----
     function resetForm() {
+        clearPrivacyChoice();
         document.getElementById('luckyDrawForm').reset();
         if (INITIAL_QR_CODE) releaseMappedQr();
         document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(box => setFieldError(box, null));
@@ -850,6 +857,7 @@
     }
 
     function openOtpModal(phone) {
+        if (notice) notice.hidden = true;
         otpPhone = phone;
         const now = Date.now();
         otpExpiresAt = now + 120000;
@@ -864,6 +872,7 @@
     }
 
     function closeOtpModal() {
+        if (notice) notice.hidden = Boolean(privacyDecision);
         document.getElementById('otpModal').classList.add('hidden');
         if (otpTickInterval) clearInterval(otpTickInterval);
         otpTickInterval = null;
