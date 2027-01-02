@@ -36,6 +36,38 @@
     </div>
 </div>
 
+<style>
+    .agrime-privacy { position:fixed; right:20px; bottom:20px; z-index:70; width:min(440px,calc(100vw - 32px)); border:1px solid #d4e5d2; box-sizing:border-box; border-radius:18px; background:#fff; box-shadow:0 12px 38px #183a2829; padding:18px; color:#19352a; display:flex; gap:12px; }
+    .agrime-privacy[hidden] { display:none; }
+    .agrime-privacy-icon { width:40px; height:40px; flex:0 0 40px; border-radius:12px; background:#e8f3e6; color:#27762c; display:grid; place-items:center; }
+    .agrime-privacy-copy { flex:1; min-width:0; }
+    .agrime-privacy-copy h2 { font-size:16px; line-height:1.3; font-weight:700; }
+    .agrime-privacy-copy p { font-size:13px; color:#52625a; line-height:1.55; margin:7px 0 12px; }
+    .agrime-privacy-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .agrime-privacy-actions button { flex:1 1 auto; min-height:44px; padding:9px 12px; border:1px solid #d4e1d3; border-radius:10px; color:#246d32; background:#fff; font-size:12px; font-weight:700; }
+    .agrime-privacy-actions button[data-choice="marketing"] { color:#fff; background:#27762c; border-color:#27762c; }
+    .agrime-privacy-link { color:#007445; text-decoration:underline; font-size:12px; }
+    .agrime-privacy-actions button:focus-visible,.agrime-privacy-link:focus-visible { outline:2px solid #27762c; outline-offset:2px; }
+    .agrime-prefilled-code { font-size:12px; color:#27762c; margin-top:4px; display:flex; align-items:center; gap:8px; }
+    .agrime-prefilled-code[hidden] { display:none; }
+    #registrationPanel { scroll-margin-top:100px; }
+    @media(max-width:600px){.agrime-privacy{right:12px;left:12px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:15px;gap:10px}.agrime-privacy-copy p{font-size:12.5px}.agrime-privacy-actions button{flex:1 1 42%;padding:8px}.agrime-privacy-icon{width:36px;height:36px;flex-basis:36px}}
+</style>
+<% const shownMarketing = typeof marketingConsent !== 'undefined' && marketingConsent && typeof marketingConsent.version === 'string' && typeof marketingConsent.label === 'string' ? marketingConsent : null; %>
+<aside id="privacyNotice" class="agrime-privacy" role="region" aria-labelledby="privacyNoticeTitle">
+    <span class="agrime-privacy-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></span>
+    <div class="agrime-privacy-copy">
+        <h2 id="privacyNoticeTitle">ជម្រើសឯកជនភាពរបស់អ្នក</h2>
+        <p id="privacyNoticeBody">AgriMe ប្រមូលព័ត៌មានចាំបាច់សម្រាប់ចុះឈ្មោះ និងផ្តល់រង្វាន់។</p>
+        <% if (shownMarketing) { %><p id="privacyMarketingLabel"><%= shownMarketing.label %></p><% } %>
+        <div class="agrime-privacy-actions">
+            <button type="button" id="privacyEssential" data-choice="essential">តែទិន្នន័យចាំបាច់</button>
+            <% if (shownMarketing) { %><button type="button" id="privacyMarketing" data-choice="marketing">យល់ព្រមសម្រាប់ទីផ្សារ</button><% } %>
+        </div>
+        <a href="/privacy-policy" id="privacyPolicyLink" class="agrime-privacy-link" target="_blank" rel="noopener noreferrer">គោលការណ៍ឯកជនភាព</a>
+    </div>
+</aside>
+
 <main class="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 my-10">
     <div class="max-w-md mx-auto">
         <div class="bg-[#F5FFEB] rounded-lg shadow-lg">
@@ -122,7 +154,8 @@
                     <% } else if (f.key === "fullName") { %>
                     <input id="name" name="name" type="text" maxlength="100" t="lucky-draw-name-placeholder" placeholder="VD: Nguyễn Văn A" class="<%= inputClass %>" required />
                     <% } else if (f.key === "code") { %>
-                    <input id="code" name="code" type="text" t="lucky-draw-qr-placeholder" placeholder="VD: DCM-XXXX-YYYY" class="<%= inputClass %> font-mono" required />
+                    <input id="code" name="code" type="text" t="lucky-draw-qr-placeholder" placeholder="VD: DCM-XXXX-YYYY" class="<%= inputClass %> font-mono" value="<%= typeof prefilledCode !== 'undefined' ? prefilledCode : '' %>" <%= typeof prefilledCode !== 'undefined' && prefilledCode ? 'readonly' : '' %> required />
+                    <% if (typeof prefilledCode !== 'undefined' && prefilledCode) { %><div id="prefilledCodeHint" class="agrime-prefilled-code"><span id="prefilledCodeLabel">បានបញ្ចូលពីលេខកូដ QR</span><button type="button" id="otherCodeBtn" class="agrime-privacy-link ml-auto">បញ្ចូលលេខកូដផ្សេង</button></div><% } %>
                     <% } else if (f.key === "store") { %>
                     <input id="store" name="storeName" type="text" maxlength="200" t="lucky-draw-store-placeholder" placeholder="VD: Cửa hàng ABC" class="<%= inputClass %>" <%= req %> />
                     <% } else if (f.key === "storePhone") { %>
@@ -169,12 +202,7 @@
                     <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
                     <% if (!termsVersion || (!termsText && !termsUrl)) { %><p class="text-xs text-amber-700" t="lucky-draw-terms-unavailable">Thể lệ chưa được công bố.</p><% } %>
                 </div>
-                <% if (typeof marketingConsent !== 'undefined' && marketingConsent && marketingConsent.version && marketingConsent.label) { %>
-                <label for="marketingConsent" class="flex items-start gap-3 rounded-xl border border-green-100 p-3 text-sm text-[#003721]">
-                    <input id="marketingConsent" type="checkbox" class="h-5 w-5 shrink-0 accent-[#007445]" data-version="<%= marketingConsent.version %>" />
-                    <span><%= marketingConsent.label %></span>
-                </label>
-                <% } %>
+                <button type="button" id="privacySettings" class="agrime-privacy-link">ជម្រើសឯកជនភាព</button>
                 <!-- reCAPTCHA notice -->
                 <p class="text-xs text-gray-400 text-center">
                     <span t="lucky-draw-recaptcha-notice">Trang này được bảo vệ bởi reCAPTCHA.</span>
@@ -324,6 +352,9 @@
     const PROVINCES = <%- JSON.stringify(provinces || []).replace(/</g, "\\u003c") %>;
     const TERMS_VERSION = <%- JSON.stringify(termsVersion || "").replace(/</g, "\\u003c") %>;
     const FIELDS = <%- JSON.stringify(fields || []).replace(/</g, "\\u003c") %>;
+    const MARKETING = <%- JSON.stringify(shownMarketing).replace(/</g, "\\u003c") %>;
+    const INITIAL_QR_CODE = <%- JSON.stringify(typeof prefilledCode !== 'undefined' ? prefilledCode : '').replace(/</g, "\\u003c") %>;
+    const INITIAL_PAGE_LANG = <%- JSON.stringify(typeof pageLanguage !== 'undefined' ? pageLanguage : 'km').replace(/</g, "\\u003c") %>;
     const AREA_KEYS = ['province', 'district', 'precinct'];
     const AREA_I18N = { province: 'province', district: 'district', precinct: 'ward' };
     const hasField = (key) => FIELDS.some(f => f.standard && f.key === key);
@@ -601,6 +632,51 @@
         document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(renderFieldError);
     });
 
+    const privacyTexts = {
+        vi:{title:'Quyền riêng tư của bạn',body:'AgriMe thu thập thông tin cần thiết để đăng ký dự thưởng và chi trả. Chia sẻ dữ liệu cho mục đích Marketing là tùy chọn.',essential:'Chỉ dữ liệu cần thiết',ack:'Đã hiểu',marketing:'Đồng ý Marketing',settings:'Lựa chọn quyền riêng tư',policy:'Chính sách quyền riêng tư',mapped:'Đã điền từ mã QR',other:'Nhập mã khác'},
+        en:{title:'Your privacy choices',body:'AgriMe collects information needed to register entries and deliver rewards. Sharing data for marketing is optional.',essential:'Essential data only',ack:'Got it',marketing:'Allow marketing',settings:'Privacy choices',policy:'Privacy policy',mapped:'Filled from QR code',other:'Enter another code'},
+        km:{title:'ជម្រើសឯកជនភាពរបស់អ្នក',body:'AgriMe ប្រមូលព័ត៌មានចាំបាច់សម្រាប់ចុះឈ្មោះ និងផ្តល់រង្វាន់។ ការចែករំលែកទិន្នន័យសម្រាប់ទីផ្សារជាជម្រើស។',essential:'តែទិន្នន័យចាំបាច់',ack:'បានយល់',marketing:'យល់ព្រមសម្រាប់ទីផ្សារ',settings:'ជម្រើសឯកជនភាព',policy:'គោលការណ៍ឯកជនភាព',mapped:'បានបញ្ចូលពីលេខកូដ QR',other:'បញ្ចូលលេខកូដផ្សេង'}
+    };
+    const privacyStorageKey = 'agrime-lucky-draw-privacy:' + (MARKETING?.version || 'essential-notice-v1');
+    let privacyDecision = null;
+    const notice = byId('privacyNotice');
+    function privacyLanguage() {
+        let lang = INITIAL_PAGE_LANG;
+        try { const pref=localStorage.getItem('selectedLanguage'); if(pref) lang=pref==='kh'?'km':pref; } catch (_) {}
+        return privacyTexts[lang] || privacyTexts.en;
+    }
+    function localizePrivacy() {
+        const t = privacyLanguage();
+        const copy = {privacyNoticeTitle:t.title,privacyNoticeBody:t.body,privacyEssential:MARKETING?t.essential:t.ack,privacyMarketing:t.marketing,privacySettings:t.settings,privacyPolicyLink:t.policy,prefilledCodeLabel:t.mapped,otherCodeBtn:t.other};
+        for (const [key,value] of Object.entries(copy)) if (byId(key)) byId(key).textContent=value;
+    }
+    function choosePrivacy(decision) {
+        if (decision === true && !MARKETING) return;
+        privacyDecision = { decision: MARKETING ? decision : null, acknowledged: true, version: MARKETING?.version || null };
+        try { sessionStorage.setItem(privacyStorageKey, JSON.stringify(privacyDecision)); } catch (_) {}
+        if (notice) notice.hidden = true;
+    }
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(privacyStorageKey) || 'null');
+        if (saved?.acknowledged === true && ((MARKETING && saved.version === MARKETING.version && typeof saved.decision === 'boolean') || (!MARKETING && saved.decision === null && saved.version === null))) {
+            privacyDecision = saved;
+            if (notice) notice.hidden = true;
+        }
+    } catch (_) {}
+    byId('privacyEssential')?.addEventListener('click', () => choosePrivacy(false));
+    byId('privacyMarketing')?.addEventListener('click', () => choosePrivacy(true));
+    byId('privacySettings')?.addEventListener('click', () => { if (notice) { notice.hidden = false; byId('privacyEssential')?.focus({preventScroll:true}); } });
+    document.addEventListener('languageChanged', localizePrivacy);
+    localizePrivacy();
+    function releaseMappedQr() {
+        const code = byId('code');
+        if (code) { code.readOnly=false; code.value=''; code.defaultValue=''; }
+        if (byId('prefilledCodeHint')) byId('prefilledCodeHint').hidden=true;
+        try { const u=new URL(location.href);u.searchParams.delete('code');history.replaceState(null,'',u.pathname+u.search+u.hash); } catch (_) {}
+    }
+    byId('otherCodeBtn')?.addEventListener('click', () => { releaseMappedQr(); byId('code')?.focus(); });
+    if (INITIAL_QR_CODE && byId('registrationPanel')) requestAnimationFrame(() => requestAnimationFrame(() => byId('registrationPanel')?.scrollIntoView({block:'start',behavior:'instant'})));
+
     const registrationTab = byId('registrationTab');
     const termsTab = byId('termsTab');
     if (registrationTab && termsTab) {
@@ -645,10 +721,9 @@
 
         const value = (id) => ((byId(id) && byId(id).value) || '').trim();
         const payload = { phone: value('phone'), name: value('name'), code: value('code'), emoney: value('emoney'), rewardChannel: value('rewardChannel'), agreeTerms: byId('agreeTerms').checked, termsVersion: TERMS_VERSION };
-        const marketing = byId('marketingConsent');
-        if (marketing) {
-            payload.marketingConsent = marketing.checked;
-            payload.marketingConsentVersion = marketing.dataset.version;
+        if (MARKETING && privacyDecision?.version === MARKETING.version && typeof privacyDecision.decision === 'boolean') {
+            payload.marketingConsent = privacyDecision.decision;
+            payload.marketingConsentVersion = MARKETING.version;
         }
         if (hasField('store')) payload.storeName = value('store');
         if (hasField('storePhone')) payload.storePhone = value('storePhone');
@@ -713,6 +788,7 @@
     // ---- Modal ----
     function resetForm() {
         document.getElementById('luckyDrawForm').reset();
+        if (INITIAL_QR_CODE) releaseMappedQr();
         document.querySelectorAll('#luckyDrawForm [data-reason]').forEach(box => setFieldError(box, null));
         AREA_KEYS.forEach(resetArea);
         areaPickVersion += 1;

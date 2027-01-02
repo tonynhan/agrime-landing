@@ -93,6 +93,10 @@ exports.pageLang = pageLang;
 const plainTerms = (v) => typeof v === "string" ? v.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "").replace(/<\/?(?:p|div|li|h[1-6]|br)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, "").trim() : "";
 const safeTermsUrl = (v) => { try { const u = new URL(v); return u.protocol === "https:" ? u.href : null; } catch { return null; } };
 
+// Public QR URL is /lucky-draw?code=<reward code>. This only normalizes the
+// input to display; validity/eligibility/used-code checks remain at scan API.
+const prefillQrCode = (raw) => typeof raw === "string" && /^(?=.*\d)[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(raw.trim()) ? raw.trim().toUpperCase() : "";
+exports.prefillQrCode = prefillQrCode;
 exports.getLuckyDraw = async (req, res) => {
   const lang = pageLang(req.query.lang);
   const [provincesResult, activeResult] = await Promise.allSettled([
@@ -107,6 +111,7 @@ exports.getLuckyDraw = async (req, res) => {
   if (provincesResult.status === "rejected") {
     console.error("getLuckyDraw provinces error:", provincesResult.reason?.message);
   }
+  res.set("Referrer-Policy", "no-referrer");
   res.render("pages/lucky-draw", {
     // A-8: tiêu đề theo bản dịch (khoá "lucky-draw"); trình duyệt dịch lại khi khách đổi ngôn ngữ (thuộc tính t)
     title: i18n.translate(lang, "lucky-draw") || "Lucky Draw",
@@ -120,6 +125,8 @@ exports.getLuckyDraw = async (req, res) => {
     termsUrl: safeTermsUrl(activeData?.termsUrl),
     termsVersion: activeData?.termsVersion || "",
     marketingConsent: activeData?.marketingConsent || null,
+    prefilledCode: prefillQrCode(req.query.code),
+    pageLanguage: lang,
     rewardChannels: Array.isArray(activeData?.rewardChannels) ? [...new Set(activeData.rewardChannels.filter(c => ["TOPUP", "EWALLET"].includes(c)))] : ["EWALLET"],
   });
 };
