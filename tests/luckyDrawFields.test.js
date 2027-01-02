@@ -135,3 +135,31 @@ test("mobile app banner uses real platform download route and leaves QR form int
   expect(html).toContain('id="luckyDrawForm"');
 });
 
+
+
+test("DCM: chọn đúng kênh mặc định và bỏ bộ chọn nếu chỉ có một kênh", async () => {
+  const config = { fields: FIELDS, termsHtml: "<p>Fixture terms</p>", termsVersion: "a".repeat(64) };
+  const dual = await request(load({ ...config, rewardChannels: ["TOPUP", "EWALLET"], defaultRewardChannel: "EWALLET" })).get("/lucky-draw").expect(200);
+  expect(dual.text).toMatch(/<option value="EWALLET" selected/);
+  expect(dual.text).toMatch(/<select id="rewardChannel"/);
+  const single = await request(load({ ...config, rewardChannels: ["TOPUP"], defaultRewardChannel: "EWALLET" })).get("/lucky-draw").expect(200);
+  expect(single.text).not.toMatch(/<select id="rewardChannel"/);
+  expect(single.text).toMatch(/<input type="hidden" id="rewardChannel" name="rewardChannel" value="TOPUP"/);
+});
+
+
+test("DCM: QR URL prefills registration directly without a check-code request", async () => {
+  const fixture = { fields: FIELDS, termsHtml: "<p>Fixture</p>", termsVersion: "a".repeat(64), rewardChannels: ["TOPUP"] };
+  const result = await request(load(fixture)).get("/lucky-draw?code=T1-OK-2027").expect(200);
+  expect(tag(result.text, "code")).toContain('value="T1-OK-2027"');
+  expect(result.headers["cache-control"]).toBe("no-store");
+  expect(result.headers["referrer-policy"]).toBe("no-referrer");
+  expect(axios.post).not.toHaveBeenCalled();
+  const alias = await request(load(fixture)).get("/lucky-draw?c=T1-OK-2").expect(200);
+  expect(tag(alias.text, "code")).toContain('value="T1-OK-2"');
+  for (const query of ["?code=%3Cscript%3E", "?code=T1-OK-1&code=T1-OK-2", "?code=T1-OK-1&c=T1-OK-2"]) {
+    const invalid = await request(load(fixture)).get("/lucky-draw" + query).expect(200);
+    expect(tag(invalid.text, "code")).toContain('value=""');
+    expect(axios.post).not.toHaveBeenCalled();
+  }
+});
