@@ -186,4 +186,7 @@ test("marketing decisions are per participant and not restored from browser sess
   expect(script).toContain("privacyPhone !== payload.phone");
   expect(script).toContain("function resetForm() {\n        clearPrivacyChoice();");
   expect(script).toContain("function openOtpModal(phone) {\n        if (notice) notice.hidden = true;");
+  expect(script).toContain("privacyLocked = on;");
+  expect(script).toContain("formEl.inert = on;");
+  expect(script).toContain("if (privacyLocked || (decision === true && !MARKETING)) return;");
 });

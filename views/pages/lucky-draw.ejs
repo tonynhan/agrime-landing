@@ -640,11 +640,16 @@
     // Consent belongs to one participant/attempt, never the browser session.
     let privacyDecision = null;
     let privacyPhone = '';
+    let privacyLocked = false;
     const notice = byId('privacyNotice');
+    function refreshPrivacyVisibility() {
+        const modalOpen = ['otpModal','resultModal'].some(id => byId(id)?.classList?.contains('hidden') === false);
+        if (notice) notice.hidden = privacyLocked || modalOpen || Boolean(privacyDecision);
+    }
     function clearPrivacyChoice() {
         privacyDecision = null;
         privacyPhone = '';
-        if (notice) notice.hidden = false;
+        refreshPrivacyVisibility();
     }
     function privacyLanguage() {
         let lang = INITIAL_PAGE_LANG;
@@ -657,14 +662,14 @@
         for (const [key,value] of Object.entries(copy)) if (byId(key)) byId(key).textContent=value;
     }
     function choosePrivacy(decision) {
-        if (decision === true && !MARKETING) return;
+        if (privacyLocked || (decision === true && !MARKETING)) return;
         privacyDecision = { decision: MARKETING ? decision : null, version: MARKETING?.version || null };
         privacyPhone = (byId('phone')?.value || '').trim();
         if (notice) notice.hidden = true;
     }
     byId('privacyEssential')?.addEventListener('click', () => choosePrivacy(false));
     byId('privacyMarketing')?.addEventListener('click', () => choosePrivacy(true));
-    byId('privacySettings')?.addEventListener('click', () => { clearPrivacyChoice(); byId('privacyEssential')?.focus({preventScroll:true}); });
+    byId('privacySettings')?.addEventListener('click', () => { if (privacyLocked) return; clearPrivacyChoice(); byId('privacyEssential')?.focus({preventScroll:true}); });
     byId('phone')?.addEventListener('change', () => {
         const phone = byId('phone').value.trim();
         if (privacyDecision && privacyPhone && privacyPhone !== phone) clearPrivacyChoice();
@@ -761,6 +766,7 @@
             });
 
             const data = await res.json();
+            setLoading(false);
             if (!data.isError && data.code === 'SQ103') {
                 openOtpModal(payload.phone);
             } else {
@@ -781,6 +787,9 @@
     });
 
     function setLoading(on) {
+        privacyLocked = on;
+        if (formEl) { formEl.inert = on; formEl.setAttribute('aria-busy',String(on)); }
+        refreshPrivacyVisibility();
         const btn = document.getElementById('submitBtn');
         const txt = document.getElementById('submitBtnText');
         const spin = document.getElementById('submitSpinner');
@@ -832,10 +841,12 @@
         }
 
         document.getElementById('resultModal').classList.remove('hidden');
+        refreshPrivacyVisibility();
     }
 
     function closeModal() {
         document.getElementById('resultModal').classList.add('hidden');
+        refreshPrivacyVisibility();
     }
 
     document.getElementById('resultModal').addEventListener('click', (e) => {
@@ -872,8 +883,8 @@
     }
 
     function closeOtpModal() {
-        if (notice) notice.hidden = Boolean(privacyDecision);
         document.getElementById('otpModal').classList.add('hidden');
+        refreshPrivacyVisibility();
         if (otpTickInterval) clearInterval(otpTickInterval);
         otpTickInterval = null;
     }
