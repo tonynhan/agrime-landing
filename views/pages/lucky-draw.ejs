@@ -122,7 +122,7 @@
                     <% } else if (f.key === "fullName") { %>
                     <input id="name" name="name" type="text" maxlength="100" t="lucky-draw-name-placeholder" placeholder="VD: Nguyễn Văn A" class="<%= inputClass %>" required />
                     <% } else if (f.key === "code") { %>
-                    <input id="code" name="code" type="text" t="lucky-draw-qr-placeholder" placeholder="VD: DCM-XXXX-YYYY" class="<%= inputClass %> font-mono" required />
+                    <input id="code" name="code" type="text" value="<%= entryCode %>" maxlength="80" t="lucky-draw-qr-placeholder" placeholder="VD: DCM-XXXX-YYYY" class="<%= inputClass %> font-mono" required />
                     <% } else if (f.key === "store") { %>
                     <input id="store" name="storeName" type="text" maxlength="200" t="lucky-draw-store-placeholder" placeholder="VD: Cửa hàng ABC" class="<%= inputClass %>" <%= req %> />
                     <% } else if (f.key === "storePhone") { %>

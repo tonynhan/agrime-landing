@@ -93,8 +93,22 @@ exports.pageLang = pageLang;
 const plainTerms = (v) => typeof v === "string" ? v.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "").replace(/<\/?(?:p|div|li|h[1-6]|br)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, "").trim() : "";
 const safeTermsUrl = (v) => { try { const u = new URL(v); return u.protocol === "https:" ? u.href : null; } catch { return null; } };
 
+// QR links already use ?code= or ?c= in the App API contract. This is prefill only;
+// the normal registration endpoint still verifies program, code, anti-bot and eligibility.
+function entryCodeFromQuery(query) {
+  const values = [query.code, query.c].filter(v => v !== undefined);
+  if (!values.length || values.some(v => typeof v !== "string")) return "";
+  const code = values[0].trim();
+  if (values.some(v => v.trim() !== code)) return "";
+  return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$/.test(code) ? code : "";
+}
+
 exports.getLuckyDraw = async (req, res) => {
   const lang = pageLang(req.query.lang);
+  const entryCode = entryCodeFromQuery(req.query);
+  // Codes in URL must not be cached publicly or sent to third-party resources as a referrer.
+  res.set("Cache-Control", "no-store");
+  res.set("Referrer-Policy", "no-referrer");
   const [provincesResult, activeResult] = await Promise.allSettled([
     apiService.getProvinces(),
     apiService.getLuckyDrawActive(lang),
@@ -121,6 +135,7 @@ exports.getLuckyDraw = async (req, res) => {
     backgroundImage,
     hasActiveProgram,
     fields,
+    entryCode,
     termsText: plainTerms(activeData?.termsHtml),
     termsUrl: safeTermsUrl(activeData?.termsUrl),
     termsVersion: activeData?.termsVersion || "",
