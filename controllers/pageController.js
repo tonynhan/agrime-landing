@@ -93,6 +93,10 @@ exports.pageLang = pageLang;
 const plainTerms = (v) => typeof v === "string" ? v.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "").replace(/<\/?(?:p|div|li|h[1-6]|br)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, "").trim() : "";
 const safeTermsUrl = (v) => { try { const u = new URL(v); return u.protocol === "https:" ? u.href : null; } catch { return null; } };
 
+// Public QR URL is /lucky-draw?code=<reward code>. This only normalizes the
+// input to display; validity/eligibility/used-code checks remain at scan API.
+const prefillQrCode = (raw) => typeof raw === "string" && /^(?=.*\d)[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(raw.trim()) ? raw.trim().toUpperCase() : "";
+exports.prefillQrCode = prefillQrCode;
 exports.getLuckyDraw = async (req, res) => {
   const lang = pageLang(req.query.lang);
   const [provincesResult, activeResult] = await Promise.allSettled([
@@ -107,6 +111,8 @@ exports.getLuckyDraw = async (req, res) => {
   if (provincesResult.status === "rejected") {
     console.error("getLuckyDraw provinces error:", provincesResult.reason?.message);
   }
+  res.set("Referrer-Policy", "no-referrer");
+  res.set("Cache-Control", "no-store");
   res.render("pages/lucky-draw", {
     // A-8: tiêu đề theo bản dịch (khoá "lucky-draw"); trình duyệt dịch lại khi khách đổi ngôn ngữ (thuộc tính t)
     title: i18n.translate(lang, "lucky-draw") || "Lucky Draw",
@@ -119,6 +125,9 @@ exports.getLuckyDraw = async (req, res) => {
     termsText: plainTerms(activeData?.termsHtml),
     termsUrl: safeTermsUrl(activeData?.termsUrl),
     termsVersion: activeData?.termsVersion || "",
+    marketingConsent: activeData?.marketingConsent || null,
+    prefilledCode: prefillQrCode(req.query.code),
+    pageLanguage: lang,
     rewardChannels: Array.isArray(activeData?.rewardChannels) ? [...new Set(activeData.rewardChannels.filter(c => ["TOPUP", "EWALLET"].includes(c)))] : ["EWALLET"],
   });
 };
@@ -164,7 +173,7 @@ exports.WALLET_REGEX = WALLET_REGEX;
 
 exports.postLuckyDrawScan = async (req, res) => {
   try {
-    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData, agreeTerms, termsVersion, rewardChannel, lat, lng } = req.body;
+    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData, agreeTerms, termsVersion, rewardChannel, lat, lng, marketingConsent, marketingConsentVersion } = req.body;
     if (agreeTerms !== true || typeof termsVersion !== "string" || !/^[a-f0-9]{64}$/.test(termsVersion)) {
       return res.status(400).json({ statusCode: -1, code: "SQ001", data: { field: "agreeTerms", reason: "REQUIRED" }, isError: true });
     }
@@ -183,7 +192,7 @@ exports.postLuckyDrawScan = async (req, res) => {
       precinct,
       code,
       emoney: walletNumber,
-      agreeTerms, termsVersion, rewardChannel, lat, lng,
+      agreeTerms, termsVersion, rewardChannel, lat, lng, marketingConsent, marketingConsentVersion,
       storeName,
       storePhone,
       recaptcha,
