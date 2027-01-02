@@ -135,3 +135,14 @@ test("mobile app banner uses real platform download route and leaves QR form int
   expect(html).toContain('id="luckyDrawForm"');
 });
 
+
+
+test("DCM: chọn đúng kênh mặc định và bỏ bộ chọn nếu chỉ có một kênh", async () => {
+  const config = { fields: FIELDS, termsHtml: "<p>Fixture terms</p>", termsVersion: "a".repeat(64) };
+  const dual = await request(load({ ...config, rewardChannels: ["TOPUP", "EWALLET"], defaultRewardChannel: "EWALLET" })).get("/lucky-draw").expect(200);
+  expect(dual.text).toMatch(/<option value="EWALLET" selected/);
+  expect(dual.text).toMatch(/<select id="rewardChannel"/);
+  const single = await request(load({ ...config, rewardChannels: ["TOPUP"], defaultRewardChannel: "EWALLET" })).get("/lucky-draw").expect(200);
+  expect(single.text).not.toMatch(/<select id="rewardChannel"/);
+  expect(single.text).toMatch(/<input type="hidden" id="rewardChannel" name="rewardChannel" value="TOPUP"/);
+});

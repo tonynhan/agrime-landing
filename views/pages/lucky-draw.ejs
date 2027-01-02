@@ -145,9 +145,14 @@
                 <!-- Số nhận thưởng: luôn có, không thuộc cấu hình field -->
                 <div data-field="rewardChannel">
                     <label for="rewardChannel" class="block text-xs font-semibold text-[#003721] mb-0.5"><span class="field-label" t="lucky-draw-reward-channel">Kênh nhận thưởng</span> <span class="required-mark text-red-500">*</span></label>
+                    <% if (rewardChannels.length === 1) { const c = rewardChannels[0]; %>
+                    <div class="<%= inputClass %>" t="<%= c === "TOPUP" ? "lucky-draw-reward-topup" : "lucky-draw-reward-wallet" %>"><%= c === "TOPUP" ? "Nạp tiền điện thoại" : "Ví điện tử" %></div>
+                    <input type="hidden" id="rewardChannel" name="rewardChannel" value="<%= c %>" />
+                    <% } else { %>
                     <select id="rewardChannel" name="rewardChannel" class="<%= inputClass %>" required>
-                        <% rewardChannels.forEach(c => { %><option value="<%= c %>" t="<%= c === "TOPUP" ? "lucky-draw-reward-topup" : "lucky-draw-reward-wallet" %>"><%= c === "TOPUP" ? "Nạp tiền điện thoại" : "Ví điện tử" %></option><% }) %>
+                        <% rewardChannels.forEach(c => { %><option value="<%= c %>" <%= c === defaultRewardChannel ? "selected" : "" %> t="<%= c === "TOPUP" ? "lucky-draw-reward-topup" : "lucky-draw-reward-wallet" %>"><%= c === "TOPUP" ? "Nạp tiền điện thoại" : "Ví điện tử" %></option><% }) %>
                     </select>
+                    <% } %>
                     <p class="field-error hidden text-red-500 text-xs mt-0.5" data-error aria-live="polite"></p>
                 </div>
                 <div data-field="emoney">

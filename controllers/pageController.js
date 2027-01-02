@@ -104,6 +104,11 @@ exports.getLuckyDraw = async (req, res) => {
   const backgroundImage = activeData?.image || "/assets/images/background-lucky-draw.png";
   const hasActiveProgram = !!activeData;
   const fields = Array.isArray(activeData?.fields) ? activeData.fields : DEFAULT_FIELDS;
+  const rewardChannels = Array.isArray(activeData?.rewardChannels)
+    ? [...new Set(activeData.rewardChannels.filter(c => ["TOPUP", "EWALLET"].includes(c)))]
+    : ["EWALLET"];
+  const defaultRewardChannel = rewardChannels.includes(activeData?.defaultRewardChannel)
+    ? activeData.defaultRewardChannel : rewardChannels[0] || null;
   if (provincesResult.status === "rejected") {
     console.error("getLuckyDraw provinces error:", provincesResult.reason?.message);
   }
@@ -119,7 +124,8 @@ exports.getLuckyDraw = async (req, res) => {
     termsText: plainTerms(activeData?.termsHtml),
     termsUrl: safeTermsUrl(activeData?.termsUrl),
     termsVersion: activeData?.termsVersion || "",
-    rewardChannels: Array.isArray(activeData?.rewardChannels) ? [...new Set(activeData.rewardChannels.filter(c => ["TOPUP", "EWALLET"].includes(c)))] : ["EWALLET"],
+    rewardChannels,
+    defaultRewardChannel,
   });
 };
 
