@@ -164,7 +164,7 @@ exports.WALLET_REGEX = WALLET_REGEX;
 
 exports.postLuckyDrawScan = async (req, res) => {
   try {
-    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData, agreeTerms, termsVersion, rewardChannel } = req.body;
+    const { phone, name, province, district, precinct, code, emoney, storeName, storePhone, recaptcha, fields, extraData, agreeTerms, termsVersion, rewardChannel, lat, lng } = req.body;
     if (agreeTerms !== true || typeof termsVersion !== "string" || !/^[a-f0-9]{64}$/.test(termsVersion)) {
       return res.status(400).json({ statusCode: -1, code: "SQ001", data: { field: "agreeTerms", reason: "REQUIRED" }, isError: true });
     }
@@ -183,7 +183,7 @@ exports.postLuckyDrawScan = async (req, res) => {
       precinct,
       code,
       emoney: walletNumber,
-      agreeTerms, termsVersion, rewardChannel,
+      agreeTerms, termsVersion, rewardChannel, lat, lng,
       storeName,
       storePhone,
       recaptcha,
@@ -236,3 +236,4 @@ exports.postReverseGeocode = async (req, res) => {
     res.status(status === 429 ? 429 : 502).json({ statusCode: -1, isError: true, code: status === 429 ? "RATE_LIMITED" : "UNAVAILABLE", data: null });
   }
 };
+

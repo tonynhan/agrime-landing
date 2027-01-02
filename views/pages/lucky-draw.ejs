@@ -607,6 +607,19 @@
         registrationTab.addEventListener('click', () => activate(false));
         termsTab.addEventListener('click', () => activate(true));
     }
+    // Capture GPS for this scan only, after the user initiates registration. Denial/unavailable never blocks entry.
+    function currentScanLocation() {
+        if (!navigator.geolocation) return Promise.resolve({});
+        return new Promise(resolve => {
+            const timeout = setTimeout(() => resolve({}), 6500);
+            try {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    clearTimeout(timeout);
+                    resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                }, () => { clearTimeout(timeout); resolve({}); }, { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 });
+            } catch (_) { clearTimeout(timeout); resolve({}); }
+        });
+    }
     // ---- Form submit ----
     const formEl = document.getElementById('luckyDrawForm');
     // Sửa giá trị thì xoá lỗi của field đó
@@ -641,6 +654,7 @@
         setLoading(true);
 
         try {
+            Object.assign(payload, await currentScanLocation());
             payload.recaptcha = await new Promise((resolve, reject) => {
                 grecaptcha.ready(() => {
                     grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'lucky_draw' })
